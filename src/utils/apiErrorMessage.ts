@@ -26,3 +26,15 @@ export function getApiErrorMessage(err: unknown, t: TFunction): string {
 export function hasErrorCode(err: unknown, code: string): boolean {
     return err instanceof ApiError && err.code === code;
 }
+
+/**
+ * Admin forms only: like `getApiErrorMessage`, but a `VALIDATION_FAILED` answer also shows the
+ * backend's detail (e.g. "points cost below the face-value floor"), which admins need to fix the input.
+ * User-facing pages keep the generic text.
+ */
+export function getAdminApiErrorMessage(err: unknown, t: TFunction): string {
+    if (err instanceof ApiError && err.code === 'VALIDATION_FAILED' && err.message.trim() !== '') {
+        return t('admin.validationFailedDetail', { detail: err.message });
+    }
+    return getApiErrorMessage(err, t);
+}

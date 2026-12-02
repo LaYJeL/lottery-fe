@@ -15,5 +15,8 @@ export const ui = {
     textLink: `font-medium text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline ${focusRing}`,
     appear: 'motion-safe:animate-slide-up',
     label: 'mb-1.5 block text-sm text-slate-400',
+    td: 'px-4 py-3 align-top text-slate-200',
+    smallButton: `inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 px-3 py-1.5 text-sm text-slate-200 transition-colors hover:bg-white/10 ${focusRing}`,
+    mono: 'break-all font-mono text-xs text-slate-300',
     input: 'w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-slate-500 transition-colors focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-60',
 } as const;

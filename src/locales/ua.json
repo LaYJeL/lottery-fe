@@ -268,7 +268,23 @@
             "showCode": "Показати код",
             "releasedRecently": "Стало доступно за 7 днів: {{points}} б.",
             "reversalRate": "Частка скасувань: {{rate}}",
-            "underReview": "На перевірці: {{count}}"
+            "underReview": "На перевірці: {{count}}",
+            "accountCreated": "Акаунт створено {{date}}",
+            "approveTitle": "Схвалити заявку",
+            "balances": "Доступно {{available}} б. · Очікує {{pending}} б.",
+            "copyCode": "Копіювати код ваучера",
+            "empty": "Немає заявок за цим фільтром",
+            "noPhone": "Телефон не вказано",
+            "phoneNotVerified": "Телефон не підтверджено",
+            "phoneOk": "Телефон підтверджено",
+            "rejectTitle": "Відхилити заявку",
+            "userStats": "Статистика користувача",
+            "statuses": {
+                "PENDING": "Очікує",
+                "APPROVED": "Схвалено",
+                "REJECTED": "Відхилено",
+                "CANCELLED": "Скасовано"
+            }
         },
         "conversions": {
             "title": "Черга перевірки",
@@ -285,7 +301,26 @@
             "dismiss": "Зняти позначку",
             "note": "Примітка (обов’язково)",
             "reviewed": "Конверсію оновлено",
-            "empty": "Немає що перевіряти"
+            "empty": "Немає що перевіряти",
+            "created": "Створено",
+            "filter": "Показати",
+            "needsReview": "Потребують перевірки",
+            "reviewRequired": "Потрібна перевірка",
+            "reviewTitle": "Перевірка конверсії",
+            "txnId": "ID транзакції",
+            "statuses": {
+                "PENDING": "Очікує",
+                "APPROVED": "Схвалено",
+                "REVERSED": "Скасовано",
+                "UNDER_REVIEW": "На перевірці",
+                "REJECTED": "Відхилено"
+            },
+            "actionHelp": {
+                "CREDIT": "Нараховує нагороду як очікувані бали; вони стануть доступні після періоду утримання.",
+                "REJECT": "Остаточно відхиляє конверсію. Бали не нараховуються.",
+                "APPLY_REVERSAL": "Фіксує скасування: бали списуються, а якщо вони вже були доступні, стають боргом.",
+                "DISMISS": "Знімає позначку перевірки та відновлює звичайну обробку."
+            }
         },
         "options": {
             "create": "Нова нагорода",
@@ -301,7 +336,10 @@
             "sortOrder": "Порядок",
             "saved": "Нагороду збережено",
             "impliedRate": "Курс: {{rate}} б. за одиницю",
-            "minPointsCost": "Мінімум: {{points}} б."
+            "minPointsCost": "Мінімум: {{points}} б.",
+            "codeImmutable": "Код не можна змінити після створення",
+            "empty": "Нагород поки немає",
+            "impliedRateColumn": "Балів за одиницю"
         },
         "networks": {
             "create": "Нова мережа",
@@ -341,7 +379,18 @@
             "redactParams": "Приховані параметри (через кому)",
             "reversalRate": "Частка скасувань (90 днів)",
             "tokenNeedsIps": "Режим TOKEN потребує хоча б один дозволений IP",
-            "ipInvalid": "Вкажіть лише IP-адреси або діапазони CIDR"
+            "ipInvalid": "Вкажіть лише IP-адреси або діапазони CIDR",
+            "commaSeparated": "Через кому",
+            "copyPostbackUrl": "Копіювати URL постбеку",
+            "copyPostbackUrlExample": "Копіювати шаблон URL постбеку",
+            "economics": "Економіка",
+            "empty": "Мереж поки немає",
+            "holdValue": "Утримання: {{days}} дн.",
+            "marginValue": "Маржа: {{value}}",
+            "maxPayoutValue": "Макс. виплата: {{value}}",
+            "network": "Мережа",
+            "secretRefHint": "Сам секрет задається на сервері, а не в цій формі.",
+            "statsValue": "{{reversed}} з {{total}} конверсій"
         },
         "offers": {
             "create": "Нова пропозиція",
@@ -360,7 +409,44 @@
             "sortOrder": "Порядок",
             "saved": "Пропозицію збережено",
             "maxConversionsPerClick": "Макс. конверсій на клік",
-            "maxConversionsPerUser": "Макс. конверсій на користувача (порожньо = без обмежень)"
+            "maxConversionsPerUser": "Макс. конверсій на користувача (порожньо = без обмежень)",
+            "allCountries": "Усі країни",
+            "allNetworks": "Усі мережі",
+            "countries": "Країни",
+            "empty": "Пропозицій поки немає",
+            "limits": "Ліміти",
+            "maxRewardPointsAfterSave": "Максимально допустима нагорода з’явиться після збереження.",
+            "noGenericNetworks": "Спершу створіть мережу типу GENERIC, щоб додавати пропозиції.",
+            "payoutCurrency": "У {{currency}}",
+            "perClickValue": "На клік: {{value}}",
+            "perUserUnlimited": "На користувача: без обмежень",
+            "perUserValue": "На користувача: {{value}}",
+            "savedWithMax": "Пропозицію збережено. Максимальна нагорода: {{points}} б.",
+            "selectNetwork": "Оберіть мережу"
+        },
+        "actions": "Дії",
+        "edit": "Змінити",
+        "editItem": "Змінити {{name}}",
+        "filterAll": "Усі",
+        "noValue": "Не вказано",
+        "statusActive": "Активно",
+        "statusInactive": "Неактивно",
+        "validationFailedDetail": "Перевірте поля форми: {{detail}}",
+        "validation": {
+            "required": "Обов’язкове поле",
+            "maxLength": "Не більше {{max}} символів",
+            "httpsUrl": "Введіть URL, що починається з https://",
+            "clickIdPlaceholder": "URL має містити {click_id}",
+            "integer": "Введіть ціле число",
+            "minValue": "Введіть число не менше {{min}}",
+            "range": "Введіть число від {{min}} до {{max}}",
+            "positive": "Введіть число більше 0",
+            "countryCodes": "Двобуквені коди країн через кому, наприклад UA, PL",
+            "currency": "Трибуквений код валюти, наприклад USD",
+            "optionCode": "2–64 великі латинські літери, цифри або підкреслення",
+            "slug": "2–32 малі латинські літери або цифри",
+            "paramName": "1–64 латинські літери, цифри або підкреслення",
+            "marginRange": "Введіть відсоток від 0 до значення менше 100"
         }
     },
     "tasks": {

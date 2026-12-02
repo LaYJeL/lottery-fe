@@ -41,3 +41,13 @@ export function formatMoney(value: number, currency: string, lang?: string): str
         return `${value} ${currency}`;
     }
 }
+
+/** Fraction as a percentage with at most one decimal, e.g. `0.0218` → `2.2%`. */
+export function formatPercent(fraction: number, lang?: string): string {
+    return new Intl.NumberFormat(toIntlLocale(lang), { style: 'percent', maximumFractionDigits: 1 }).format(fraction);
+}
+
+/** Plain decimal with up to `maxFractionDigits` digits, e.g. an implied points-per-unit rate `26`. */
+export function formatDecimal(value: number, lang?: string, maxFractionDigits = 2): string {
+    return new Intl.NumberFormat(toIntlLocale(lang), { maximumFractionDigits: maxFractionDigits }).format(value);
+}

@@ -22,6 +22,16 @@ const NAMESPACES = ['nav', 'common', 'errors', 'offers', 'offerwall', 'points', 
 
 const locales: Record<string, Json> = { en: en as Json, ru: ru as Json, ua: ua as Json };
 
+// Application sources (tests excluded) as raw text, to check that every referenced key exists.
+const sources = import.meta.glob<string>(['../../**/*.{ts,tsx}', '!../../**/__tests__/**', '!../../**/*.test.{ts,tsx}'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+});
+
+const resolveKey = (key: string): Json | string | undefined =>
+    key.split('.').reduce<Json | string | undefined>((node, part) => (node !== undefined && typeof node === 'object' ? node[part] : undefined), locales.en);
+
 describe('locales', () => {
     it.each(NAMESPACES)('en, ru and ua have identical key sets for "%s"', (ns) => {
         const enKeys = flattenKeys(locales.en[ns] as Json).sort();
@@ -40,6 +50,25 @@ describe('locales', () => {
                 }
             }
         }
+    });
+
+    it('defines every i18n key referenced in the application code', () => {
+        const namespaces = Object.keys(locales.en).join('|');
+        // Quoted literals such as 'admin.offers.saved' (t() calls and key maps) must resolve to a translation…
+        const literal = new RegExp(`['"\`]((?:${namespaces})(?:\\.[A-Za-z0-9_]+)+)['"\`]`, 'g');
+        // …and template prefixes such as `admin.conversions.statuses.${status}` to a group of translations.
+        const templatePrefix = new RegExp(`\`((?:${namespaces})(?:\\.[A-Za-z0-9_]+)*)\\.\\$\\{`, 'g');
+        const missing: string[] = [];
+        expect(Object.keys(sources).length).toBeGreaterThan(50);
+        for (const [file, source] of Object.entries(sources)) {
+            for (const [, key] of source.matchAll(literal)) {
+                if (resolveKey(key) === undefined) missing.push(`${file}: ${key}`);
+            }
+            for (const [, prefix] of source.matchAll(templatePrefix)) {
+                if (typeof resolveKey(prefix) !== 'object') missing.push(`${file}: ${prefix}.*`);
+            }
+        }
+        expect(missing).toEqual([]);
     });
 
     it('has a translated country name for every ISO code in ru', () => {

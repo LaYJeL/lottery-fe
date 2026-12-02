@@ -268,7 +268,23 @@
             "showCode": "Показать код",
             "releasedRecently": "Стало доступно за 7 дней: {{points}} б.",
             "reversalRate": "Доля отмен: {{rate}}",
-            "underReview": "На проверке: {{count}}"
+            "underReview": "На проверке: {{count}}",
+            "accountCreated": "Аккаунт создан {{date}}",
+            "approveTitle": "Одобрить заявку",
+            "balances": "Доступно {{available}} б. · В ожидании {{pending}} б.",
+            "copyCode": "Копировать код ваучера",
+            "empty": "Нет заявок по этому фильтру",
+            "noPhone": "Телефон не указан",
+            "phoneNotVerified": "Телефон не подтверждён",
+            "phoneOk": "Телефон подтверждён",
+            "rejectTitle": "Отклонить заявку",
+            "userStats": "Статистика пользователя",
+            "statuses": {
+                "PENDING": "В ожидании",
+                "APPROVED": "Одобрена",
+                "REJECTED": "Отклонена",
+                "CANCELLED": "Отменена"
+            }
         },
         "conversions": {
             "title": "Очередь проверки",
@@ -285,7 +301,26 @@
             "dismiss": "Снять флаг",
             "note": "Заметка (обязательно)",
             "reviewed": "Конверсия обновлена",
-            "empty": "Нечего проверять"
+            "empty": "Нечего проверять",
+            "created": "Создано",
+            "filter": "Показать",
+            "needsReview": "Требуют проверки",
+            "reviewRequired": "Нужна проверка",
+            "reviewTitle": "Проверка конверсии",
+            "txnId": "ID транзакции",
+            "statuses": {
+                "PENDING": "В ожидании",
+                "APPROVED": "Одобрена",
+                "REVERSED": "Отменена",
+                "UNDER_REVIEW": "На проверке",
+                "REJECTED": "Отклонена"
+            },
+            "actionHelp": {
+                "CREDIT": "Начисляет награду как ожидающие баллы; они станут доступны после периода удержания.",
+                "REJECT": "Окончательно отклоняет конверсию. Баллы не начисляются.",
+                "APPLY_REVERSAL": "Фиксирует отмену: баллы списываются, а если они уже были доступны, становятся долгом.",
+                "DISMISS": "Снимает флаг проверки и возобновляет обычную обработку."
+            }
         },
         "options": {
             "create": "Новая награда",
@@ -301,7 +336,10 @@
             "sortOrder": "Порядок",
             "saved": "Награда сохранена",
             "impliedRate": "Курс: {{rate}} б. за единицу",
-            "minPointsCost": "Минимум: {{points}} б."
+            "minPointsCost": "Минимум: {{points}} б.",
+            "codeImmutable": "Код нельзя изменить после создания",
+            "empty": "Наград пока нет",
+            "impliedRateColumn": "Баллов за единицу"
         },
         "networks": {
             "create": "Новая сеть",
@@ -341,7 +379,18 @@
             "redactParams": "Скрываемые параметры (через запятую)",
             "reversalRate": "Доля отмен (90 дней)",
             "tokenNeedsIps": "Режим TOKEN требует хотя бы один разрешённый IP",
-            "ipInvalid": "Укажите только IP-адреса или диапазоны CIDR"
+            "ipInvalid": "Укажите только IP-адреса или диапазоны CIDR",
+            "commaSeparated": "Через запятую",
+            "copyPostbackUrl": "Копировать URL постбэка",
+            "copyPostbackUrlExample": "Копировать шаблон URL постбэка",
+            "economics": "Экономика",
+            "empty": "Сетей пока нет",
+            "holdValue": "Удержание: {{days}} дн.",
+            "marginValue": "Маржа: {{value}}",
+            "maxPayoutValue": "Макс. выплата: {{value}}",
+            "network": "Сеть",
+            "secretRefHint": "Сам секрет задаётся на сервере, а не в этой форме.",
+            "statsValue": "{{reversed}} из {{total}} конверсий"
         },
         "offers": {
             "create": "Новое предложение",
@@ -360,7 +409,44 @@
             "sortOrder": "Порядок",
             "saved": "Предложение сохранено",
             "maxConversionsPerClick": "Макс. конверсий на клик",
-            "maxConversionsPerUser": "Макс. конверсий на пользователя (пусто = без ограничений)"
+            "maxConversionsPerUser": "Макс. конверсий на пользователя (пусто = без ограничений)",
+            "allCountries": "Все страны",
+            "allNetworks": "Все сети",
+            "countries": "Страны",
+            "empty": "Предложений пока нет",
+            "limits": "Лимиты",
+            "maxRewardPointsAfterSave": "Максимально допустимая награда появится после сохранения.",
+            "noGenericNetworks": "Сначала создайте сеть типа GENERIC, чтобы добавлять предложения.",
+            "payoutCurrency": "В {{currency}}",
+            "perClickValue": "На клик: {{value}}",
+            "perUserUnlimited": "На пользователя: без ограничений",
+            "perUserValue": "На пользователя: {{value}}",
+            "savedWithMax": "Предложение сохранено. Максимальная награда: {{points}} б.",
+            "selectNetwork": "Выберите сеть"
+        },
+        "actions": "Действия",
+        "edit": "Изменить",
+        "editItem": "Изменить {{name}}",
+        "filterAll": "Все",
+        "noValue": "Не указано",
+        "statusActive": "Активно",
+        "statusInactive": "Неактивно",
+        "validationFailedDetail": "Проверьте поля формы: {{detail}}",
+        "validation": {
+            "required": "Обязательное поле",
+            "maxLength": "Не более {{max}} символов",
+            "httpsUrl": "Введите URL, начинающийся с https://",
+            "clickIdPlaceholder": "URL должен содержать {click_id}",
+            "integer": "Введите целое число",
+            "minValue": "Введите число не меньше {{min}}",
+            "range": "Введите число от {{min}} до {{max}}",
+            "positive": "Введите число больше 0",
+            "countryCodes": "Двухбуквенные коды стран через запятую, например UA, PL",
+            "currency": "Трёхбуквенный код валюты, например USD",
+            "optionCode": "2–64 заглавные латинские буквы, цифры или подчёркивания",
+            "slug": "2–32 строчные латинские буквы или цифры",
+            "paramName": "1–64 латинские буквы, цифры или подчёркивания",
+            "marginRange": "Введите процент от 0 до значения меньше 100"
         }
     },
     "tasks": {

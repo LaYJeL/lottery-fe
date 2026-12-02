@@ -268,7 +268,23 @@
             "showCode": "Show code",
             "releasedRecently": "Released in last 7 days: {{points}} pts",
             "reversalRate": "Reversal rate: {{rate}}",
-            "underReview": "In review: {{count}}"
+            "underReview": "In review: {{count}}",
+            "accountCreated": "Account created {{date}}",
+            "approveTitle": "Approve redemption",
+            "balances": "Available {{available}} pts · Pending {{pending}} pts",
+            "copyCode": "Copy voucher code",
+            "empty": "No redemptions match this filter",
+            "noPhone": "No phone",
+            "phoneNotVerified": "Phone not verified",
+            "phoneOk": "Phone verified",
+            "rejectTitle": "Reject redemption",
+            "userStats": "User stats",
+            "statuses": {
+                "PENDING": "Pending",
+                "APPROVED": "Approved",
+                "REJECTED": "Rejected",
+                "CANCELLED": "Cancelled"
+            }
         },
         "conversions": {
             "title": "Review queue",
@@ -285,7 +301,26 @@
             "dismiss": "Dismiss",
             "note": "Note (required)",
             "reviewed": "Conversion updated",
-            "empty": "Nothing to review"
+            "empty": "Nothing to review",
+            "created": "Created",
+            "filter": "Show",
+            "needsReview": "Needs review",
+            "reviewRequired": "Review required",
+            "reviewTitle": "Review conversion",
+            "txnId": "Transaction id",
+            "statuses": {
+                "PENDING": "Pending",
+                "APPROVED": "Approved",
+                "REVERSED": "Reversed",
+                "UNDER_REVIEW": "Under review",
+                "REJECTED": "Rejected"
+            },
+            "actionHelp": {
+                "CREDIT": "Credits the reward as pending points; they become available after the hold period.",
+                "REJECT": "Rejects the conversion permanently. No points are credited.",
+                "APPLY_REVERSAL": "Records a reversal: the points are removed, or become debt if they were already available.",
+                "DISMISS": "Clears the review flag and resumes normal processing."
+            }
         },
         "options": {
             "create": "New reward",
@@ -301,7 +336,10 @@
             "sortOrder": "Sort order",
             "saved": "Reward saved",
             "impliedRate": "Implied rate: {{rate}} pts per unit",
-            "minPointsCost": "Minimum: {{points}} pts"
+            "minPointsCost": "Minimum: {{points}} pts",
+            "codeImmutable": "The code can't be changed after creation",
+            "empty": "No reward options yet",
+            "impliedRateColumn": "Points per unit"
         },
         "networks": {
             "create": "New network",
@@ -341,7 +379,18 @@
             "redactParams": "Redacted params (comma-separated)",
             "reversalRate": "Reversal rate (90 days)",
             "tokenNeedsIps": "TOKEN mode requires at least one allowed IP",
-            "ipInvalid": "Enter IP addresses or CIDR ranges only"
+            "ipInvalid": "Enter IP addresses or CIDR ranges only",
+            "commaSeparated": "Comma-separated",
+            "copyPostbackUrl": "Copy postback URL",
+            "copyPostbackUrlExample": "Copy postback URL template",
+            "economics": "Economics",
+            "empty": "No networks yet",
+            "holdValue": "Hold: {{days}} days",
+            "marginValue": "Margin: {{value}}",
+            "maxPayoutValue": "Max payout: {{value}}",
+            "network": "Network",
+            "secretRefHint": "The secret itself is configured on the server, never in this form.",
+            "statsValue": "{{reversed}} of {{total}} conversions"
         },
         "offers": {
             "create": "New offer",
@@ -360,7 +409,44 @@
             "sortOrder": "Sort order",
             "saved": "Offer saved",
             "maxConversionsPerClick": "Max conversions per click",
-            "maxConversionsPerUser": "Max conversions per user (empty = unlimited)"
+            "maxConversionsPerUser": "Max conversions per user (empty = unlimited)",
+            "allCountries": "All countries",
+            "allNetworks": "All networks",
+            "countries": "Countries",
+            "empty": "No offers yet",
+            "limits": "Limits",
+            "maxRewardPointsAfterSave": "The maximum allowed reward is shown after saving.",
+            "noGenericNetworks": "Create a GENERIC network first to add offers.",
+            "payoutCurrency": "In {{currency}}",
+            "perClickValue": "Per click: {{value}}",
+            "perUserUnlimited": "Per user: unlimited",
+            "perUserValue": "Per user: {{value}}",
+            "savedWithMax": "Offer saved. Max allowed reward: {{points}} pts",
+            "selectNetwork": "Select a network"
+        },
+        "actions": "Actions",
+        "edit": "Edit",
+        "editItem": "Edit {{name}}",
+        "filterAll": "All",
+        "noValue": "Not set",
+        "statusActive": "Active",
+        "statusInactive": "Inactive",
+        "validationFailedDetail": "Please check the form fields: {{detail}}",
+        "validation": {
+            "required": "This field is required",
+            "maxLength": "Use at most {{max}} characters",
+            "httpsUrl": "Enter a URL that starts with https://",
+            "clickIdPlaceholder": "The URL must contain {click_id}",
+            "integer": "Enter a whole number",
+            "minValue": "Enter a number of at least {{min}}",
+            "range": "Enter a number between {{min}} and {{max}}",
+            "positive": "Enter a number greater than 0",
+            "countryCodes": "Use 2-letter country codes separated by commas, e.g. UA, PL",
+            "currency": "Use a 3-letter currency code, e.g. USD",
+            "optionCode": "Use 2–64 capital letters, digits or underscores",
+            "slug": "Use 2–32 lowercase letters or digits",
+            "paramName": "Use 1–64 letters, digits or underscores",
+            "marginRange": "Enter a percentage from 0 up to (not including) 100"
         }
     },
     "tasks": {
