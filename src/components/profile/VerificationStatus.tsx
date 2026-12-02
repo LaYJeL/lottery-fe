@@ -1,6 +1,7 @@
 import { Mail, User, Shield } from 'lucide-react';
 import { VerificationLevel, type UserProfileDto } from '../../types/user';
 import { cardStyle, rowStyle, iconBoxStyle, labelStyle } from './profileStyles';
+import { features } from '../../config/features';
 
 interface VerificationStatusProps {
     user: UserProfileDto;
@@ -20,7 +21,8 @@ export function VerificationStatus({ user, onEditProfile }: VerificationStatusPr
     if (!obs?.phonePresent) missingFields.push('Add your phone number');
     else if (!obs?.phoneVerified) missingFields.push('Verify your phone number');
     if (!obs?.emailPresent) missingFields.push('Add your email');
-    if (!obs?.paymentMethodPresent) missingFields.push('Add a payment method');
+    // Payment methods belong to the frozen legacy wallet (spec 11.6).
+    if (features.legacyMoney && !obs?.paymentMethodPresent) missingFields.push('Add a payment method');
 
     const isPersonalInfoComplete = missingFields.length === 0;
 

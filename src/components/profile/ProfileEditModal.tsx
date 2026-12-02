@@ -1,23 +1,18 @@
-import { X, Loader2 } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ShieldCheck } from 'lucide-react';
+import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
 import type { UserProfileDto } from '../../types/user';
-import { modalOverlayStyle, modalContentStyle, inputGroupStyle, inputStyle, labelStyle, buttonPrimaryStyle } from './profileStyles';
+import type { ProfileFormData } from '../../utils/profile';
+import { CountrySelect } from './CountrySelect';
+import { PhoneVerificationField, type VerificationState } from './PhoneVerificationField';
+import { ui } from '../../styles/classes';
 
-interface ProfileFormData {
-    firstName: string;
-    lastName: string;
-    middleName: string;
-    phoneNumber: string;
-    country: string;
-    displayName: string;
-    birthDate: string;
-}
-
-interface VerificationState {
-    isSent: boolean;
-    code: string;
-    isLoading: boolean;
-    error: string;
+export interface ProfileUpdateError {
+    /** true when the backend answered REAUTH_REQUIRED (phone change needs a fresh login). */
+    reauth: boolean;
+    message: string;
 }
 
 interface ProfileEditModalProps {
@@ -25,6 +20,7 @@ interface ProfileEditModalProps {
     user: UserProfileDto;
     formData: ProfileFormData;
     isUpdating: boolean;
+    updateError: ProfileUpdateError | null;
     verificationState: VerificationState;
     onClose: () => void;
     onSubmit: (e: React.FormEvent) => void;
@@ -33,13 +29,24 @@ interface ProfileEditModalProps {
     onSendVerification: () => void;
     onConfirmVerification: () => void;
     onVerificationCodeChange: (code: string) => void;
+    onReauth: () => void;
 }
+
+type TextField = 'firstName' | 'lastName' | 'middleName' | 'displayName';
+
+const TEXT_FIELDS: { name: TextField; labelKey: string; autoComplete: string }[] = [
+    { name: 'firstName', labelKey: 'profile.firstName', autoComplete: 'given-name' },
+    { name: 'lastName', labelKey: 'profile.lastName', autoComplete: 'family-name' },
+    { name: 'middleName', labelKey: 'profile.middleName', autoComplete: 'additional-name' },
+    { name: 'displayName', labelKey: 'profile.displayName', autoComplete: 'nickname' },
+];
 
 export function ProfileEditModal({
     isOpen,
     user,
     formData,
     isUpdating,
+    updateError,
     verificationState,
     onClose,
     onSubmit,
@@ -47,180 +54,70 @@ export function ProfileEditModal({
     onSelectChange,
     onSendVerification,
     onConfirmVerification,
-    onVerificationCodeChange
+    onVerificationCodeChange,
+    onReauth,
 }: ProfileEditModalProps) {
     const { t } = useTranslation();
-
-    if (!isOpen) return null;
+    const idPrefix = useId();
 
     return (
-        <div style={modalOverlayStyle}>
-            <div style={modalContentStyle}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'white' }}>Edit Profile</h2>
-                    <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}>
-                        <X size={24} />
-                    </button>
-                </div>
-                <form onSubmit={onSubmit}>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>First Name</label>
-                        <input
-                            type="text"
-                            name="firstName"
-                            value={formData.firstName}
-                            onChange={onInputChange}
-                            style={inputStyle}
-                            placeholder="First Name"
-                        />
-                    </div>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>Last Name</label>
-                        <input
-                            type="text"
-                            name="lastName"
-                            value={formData.lastName}
-                            onChange={onInputChange}
-                            style={inputStyle}
-                            placeholder="Last Name"
-                        />
-                    </div>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>Middle Name</label>
-                        <input
-                            type="text"
-                            name="middleName"
-                            value={formData.middleName}
-                            onChange={onInputChange}
-                            style={inputStyle}
-                            placeholder="Middle Name"
-                        />
-                    </div>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>Display Name</label>
-                        <input
-                            type="text"
-                            name="displayName"
-                            value={formData.displayName}
-                            onChange={onInputChange}
-                            style={inputStyle}
-                            placeholder="Display Name"
-                        />
-                    </div>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>Phone Number</label>
-                        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+        <Modal isOpen={isOpen} onClose={onClose} title={t('profile.editTitle')} size="lg">
+            <form onSubmit={onSubmit} className="flex flex-col gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    {TEXT_FIELDS.map(field => (
+                        <div key={field.name}>
+                            <label htmlFor={`${idPrefix}-${field.name}`} className={ui.label}>{t(field.labelKey)}</label>
                             <input
-                                type="tel"
-                                name="phoneNumber"
-                                value={formData.phoneNumber}
+                                id={`${idPrefix}-${field.name}`}
+                                type="text"
+                                name={field.name}
+                                value={formData[field.name]}
                                 onChange={onInputChange}
-                                style={{ ...inputStyle, marginTop: 0, flex: 1 }}
-                                placeholder="+1234567890"
+                                autoComplete={field.autoComplete}
+                                className={ui.input}
                             />
-                            {user.onboardingStatus?.phonePresent && !user.onboardingStatus?.phoneVerified && (
-                                !verificationState.isSent ? (
-                                    <button
-                                        type="button"
-                                        onClick={onSendVerification}
-                                        disabled={verificationState.isLoading}
-                                        style={{
-                                            padding: '0 1.5rem',
-                                            background: '#eab308',
-                                            color: 'white',
-                                            borderRadius: '0.5rem',
-                                            border: 'none',
-                                            cursor: 'pointer',
-                                            fontWeight: 600,
-                                            marginLeft: '0.5rem',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '0.5rem'
-                                        }}
-                                    >
-                                        {verificationState.isLoading && <Loader2 size={16} className="animate-spin" />}
-                                        Verify
-                                    </button>
-                                ) : (
-                                    <div style={{ display: 'flex', gap: '0.5rem', marginLeft: '0.5rem' }}>
-                                        <input
-                                            type="text"
-                                            value={verificationState.code}
-                                            onChange={(e) => onVerificationCodeChange(e.target.value)}
-                                            placeholder="123456"
-                                            style={{
-                                                width: '5rem',
-                                                padding: '0.75rem',
-                                                borderRadius: '0.5rem',
-                                                background: 'rgba(255,255,255,0.05)',
-                                                border: '1px solid rgba(255,255,255,0.1)',
-                                                color: 'white'
-                                            }}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={onConfirmVerification}
-                                            disabled={verificationState.isLoading}
-                                            style={{
-                                                padding: '0 1rem',
-                                                background: '#22c55e',
-                                                color: 'white',
-                                                borderRadius: '0.5rem',
-                                                border: 'none',
-                                                cursor: 'pointer',
-                                                fontWeight: 600
-                                            }}
-                                        >
-                                            {verificationState.isLoading ? <Loader2 size={16} className="animate-spin" /> : 'Confirm'}
-                                        </button>
-                                    </div>
-                                )
-                            )}
                         </div>
-                    </div>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>Birth Date</label>
+                    ))}
+                </div>
+                <PhoneVerificationField
+                    phoneNumber={formData.phoneNumber}
+                    canVerify={!!user.onboardingStatus?.phonePresent && !user.onboardingStatus?.phoneVerified}
+                    verificationState={verificationState}
+                    onInputChange={onInputChange}
+                    onSendVerification={onSendVerification}
+                    onConfirmVerification={onConfirmVerification}
+                    onVerificationCodeChange={onVerificationCodeChange}
+                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label htmlFor={`${idPrefix}-birthDate`} className={ui.label}>{t('profile.birthDate')}</label>
                         <input
+                            id={`${idPrefix}-birthDate`}
                             type="date"
                             name="birthDate"
                             value={formData.birthDate || ''}
                             onChange={onInputChange}
-                            style={inputStyle}
+                            className={`${ui.input} [color-scheme:dark]`}
                         />
                     </div>
-                    <div style={inputGroupStyle}>
-                        <label style={labelStyle}>Country</label>
-                        <select
-                            name="country"
-                            value={formData.country}
-                            onChange={onSelectChange}
-                            style={{ ...inputStyle, appearance: 'none', cursor: 'pointer' }}
-                        >
-                            <option value="">Select Country</option>
-                            {Object.entries(t('countries', { returnObjects: true }) as Record<string, string>).map(([code, name]) => (
-                                <option key={code} value={name} style={{ background: '#1e293b', color: 'white' }}>{name}</option>
-                            ))}
-                        </select>
+                    <CountrySelect value={formData.country} onChange={onSelectChange} />
+                </div>
+
+                {updateError && (updateError.reauth ? (
+                    <div role="alert" className="flex flex-col gap-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-4 sm:flex-row sm:items-center">
+                        <ShieldCheck size={20} className="shrink-0 text-indigo-300" aria-hidden="true" />
+                        <p className="flex-1 text-sm text-indigo-100">{updateError.message}</p>
+                        <Button type="button" onClick={onReauth}>{t('profile.reauthButton')}</Button>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            style={{ padding: '0.75rem 1.5rem', background: 'transparent', color: '#94a3b8', border: '1px solid #94a3b8', borderRadius: '0.5rem', cursor: 'pointer' }}
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isUpdating}
-                            style={{ ...buttonPrimaryStyle, opacity: isUpdating ? 0.7 : 1 }}
-                        >
-                            {isUpdating && <Loader2 size={16} className="animate-spin" />}
-                            Save Changes
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                ) : (
+                    <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{updateError.message}</p>
+                ))}
+
+                <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <Button type="button" variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+                    <Button type="submit" isLoading={isUpdating} disabled={isUpdating}>{t('common.save')}</Button>
+                </div>
+            </form>
+        </Modal>
     );
 }

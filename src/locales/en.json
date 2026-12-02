@@ -373,7 +373,15 @@
         "editTitle": "Edit Profile",
         "country": "Country",
         "selectCountry": "Select country",
-        "notSet": "Not set"
+        "notSet": "Not set",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "middleName": "Middle name",
+        "displayName": "Display name",
+        "phone": "Phone number",
+        "birthDate": "Birth date",
+        "verifyPhone": "Verify",
+        "verificationCode": "Verification code"
     },
     "dashboard": {
         "welcome": "Welcome back, {{name}}!",

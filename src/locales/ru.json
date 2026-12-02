@@ -373,7 +373,15 @@
         "editTitle": "Редактировать профиль",
         "country": "Страна",
         "selectCountry": "Выберите страну",
-        "notSet": "Не указано"
+        "notSet": "Не указано",
+        "firstName": "Имя",
+        "lastName": "Фамилия",
+        "middleName": "Отчество",
+        "displayName": "Отображаемое имя",
+        "phone": "Номер телефона",
+        "birthDate": "Дата рождения",
+        "verifyPhone": "Подтвердить",
+        "verificationCode": "Код подтверждения"
     },
     "dashboard": {
         "welcome": "С возвращением, {{name}}!",

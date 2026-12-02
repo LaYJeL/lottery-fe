@@ -373,7 +373,15 @@
         "editTitle": "Редагувати профіль",
         "country": "Країна",
         "selectCountry": "Оберіть країну",
-        "notSet": "Не вказано"
+        "notSet": "Не вказано",
+        "firstName": "Ім’я",
+        "lastName": "Прізвище",
+        "middleName": "По батькові",
+        "displayName": "Відображуване ім’я",
+        "phone": "Номер телефону",
+        "birthDate": "Дата народження",
+        "verifyPhone": "Підтвердити",
+        "verificationCode": "Код підтвердження"
     },
     "dashboard": {
         "welcome": "З поверненням, {{name}}!",

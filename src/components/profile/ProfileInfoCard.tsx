@@ -1,4 +1,5 @@
 import { User, Mail, Phone, MapPin, Calendar, Bell, Settings, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { UserProfileDto } from '../../types/user';
 import { cardStyle, rowStyle, iconBoxStyle, labelStyle, valueStyle, inputStyle, formatDate } from './profileStyles';
 
@@ -30,6 +31,7 @@ export function ProfileInfoCard({
     onEmailSave,
     onToggleNotifications
 }: ProfileInfoCardProps) {
+    const { t } = useTranslation();
     return (
         <div style={cardStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
@@ -159,7 +161,9 @@ export function ProfileInfoCard({
                         <div style={iconBoxStyle()}><MapPin size={20} /></div>
                         <div>
                             <div style={labelStyle}>Country</div>
-                            <div style={valueStyle}>{user.country || 'Not set'}</div>
+                            <div style={valueStyle}>
+                                {user.country ? t(`countries.${user.country}`, { defaultValue: user.country }) : t('profile.notSet')}
+                            </div>
                         </div>
                     </div>
                 </div>
