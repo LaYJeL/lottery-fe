@@ -1,106 +1,144 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
+
+export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
 interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     title?: string;
     children: React.ReactNode;
-    maxWidth?: string;
+    size?: ModalSize;
     showCloseButton?: boolean;
 }
 
+const SIZE_CLASSES: Record<ModalSize, string> = {
+    sm: 'sm:max-w-sm',
+    md: 'sm:max-w-md',
+    lg: 'sm:max-w-lg',
+    xl: 'sm:max-w-2xl',
+};
+
+const FOCUSABLE_SELECTOR = [
+    'a[href]', 'area[href]', 'button:not([disabled])', 'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])', 'textarea:not([disabled])', 'iframe', '[contenteditable="true"]',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+function getFocusable(container: HTMLElement): HTMLElement[] {
+    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+        .filter(el => !el.hasAttribute('inert') && el.getAttribute('aria-hidden') !== 'true');
+}
+
+/** Open modals, innermost last: only the top one handles Escape/Tab. */
+const modalStack: symbol[] = [];
+
+/**
+ * Accessible dialog (spec 11.1): focus moves inside on open, Tab/Shift+Tab are
+ * trapped, Escape closes, focus returns to the opener on close, and the title
+ * is linked through a per-instance `aria-labelledby` id.
+ * Mobile-first: bottom sheet on small screens, centred card from `sm` up.
+ */
 export function Modal({
     isOpen,
     onClose,
     title,
     children,
-    maxWidth = '28rem',
+    size = 'md',
     showCloseButton = true,
 }: ModalProps) {
-    // Handle escape key
-    const handleEscape = useCallback((e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-            onClose();
-        }
+    const { t } = useTranslation();
+    const titleId = useId();
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const onCloseRef = useRef(onClose);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
     }, [onClose]);
 
     useEffect(() => {
-        if (isOpen) {
-            document.addEventListener('keydown', handleEscape);
-            document.body.style.overflow = 'hidden';
-        }
-        return () => {
-            document.removeEventListener('keydown', handleEscape);
-            document.body.style.overflow = '';
+        if (!isOpen) return;
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+
+        const token = Symbol('modal');
+        modalStack.push(token);
+        const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        (getFocusable(dialog)[0] ?? dialog).focus();
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (modalStack[modalStack.length - 1] !== token) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                onCloseRef.current();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = getFocusable(dialog);
+            if (items.length === 0) {
+                event.preventDefault();
+                dialog.focus();
+                return;
+            }
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+            const outside = !dialog.contains(active);
+            if (event.shiftKey && (active === first || active === dialog || outside)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (active === last || outside)) {
+                event.preventDefault();
+                first.focus();
+            }
         };
-    }, [isOpen, handleEscape]);
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            const index = modalStack.indexOf(token);
+            if (index !== -1) modalStack.splice(index, 1);
+            if (modalStack.length === 0) document.body.style.overflow = previousOverflow;
+            if (opener && opener.isConnected) opener.focus();
+        };
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
     return (
         <div
-            style={{
-                position: 'fixed',
-                inset: 0,
-                background: 'rgba(0, 0, 0, 0.8)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '1rem',
-                zIndex: 100,
-            }}
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in"
             onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                    onClose();
-                }
+                if (e.target === e.currentTarget) onClose();
             }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={title ? 'modal-title' : undefined}
         >
             <div
-                style={{
-                    background: '#1e293b',
-                    borderRadius: '1rem',
-                    maxWidth,
-                    width: '100%',
-                    padding: '1.5rem',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    maxHeight: '90vh',
-                    overflowY: 'auto',
-                    color: 'white',
-                }}
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
+                tabIndex={-1}
+                className={`max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-white/10 bg-slate-800 p-6 text-white shadow-2xl shadow-black/40 focus:outline-none sm:rounded-2xl motion-safe:animate-scale-in ${SIZE_CLASSES[size]}`}
             >
                 {(title || showCloseButton) && (
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: '1.5rem',
-                    }}>
+                    <div className="mb-5 flex items-start justify-between gap-4">
                         {title && (
-                            <h2
-                                id="modal-title"
-                                style={{ fontSize: '1.5rem', fontWeight: 600 }}
-                            >
+                            <h2 id={titleId} className="text-xl font-semibold leading-tight">
                                 {title}
                             </h2>
                         )}
                         {showCloseButton && (
                             <button
+                                type="button"
                                 onClick={onClose}
-                                aria-label="Close modal"
-                                style={{
-                                    background: 'none',
-                                    border: 'none',
-                                    color: '#94a3b8',
-                                    cursor: 'pointer',
-                                    padding: '0.25rem',
-                                    marginLeft: 'auto',
-                                }}
+                                aria-label={t('common.close')}
+                                className="ml-auto rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400"
                             >
-                                <X size={24} />
+                                <X size={22} aria-hidden="true" />
                             </button>
                         )}
                     </div>
