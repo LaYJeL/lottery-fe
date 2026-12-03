@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../keycloak', () => ({ default: { authenticated: true } }));
@@ -17,6 +18,7 @@ import { userService } from '../../api/userService';
 import { pointsService } from '../../api/pointsService';
 import { redemptionService } from '../../api/redemptionService';
 import { aBalance, aLedgerEntry, anOption, aPage, aUserProfile } from '../../test/builders';
+import { ApiError } from '../../api/client';
 
 describe('DashboardPage (legacy money off)', () => {
     beforeEach(() => {
@@ -47,5 +49,21 @@ describe('DashboardPage (legacy money off)', () => {
         expect(dashboardService.getStats).not.toHaveBeenCalled();
         expect(dashboardService.getRecentActivity).not.toHaveBeenCalled();
         expect(dashboardService.getUpcomingDraws).not.toHaveBeenCalled();
+    });
+
+    it('shows a retryable error when the profile fails to load', async () => {
+        vi.mocked(userService.getProfile)
+            .mockRejectedValueOnce(new ApiError(500, 'INTERNAL_ERROR', 'raw', null))
+            .mockResolvedValueOnce(aUserProfile({ firstName: 'Olena', reputation: 340 }));
+        const user = userEvent.setup();
+        render(<MemoryRouter><DashboardPage /></MemoryRouter>);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Please try again.');
+        expect(screen.getByText('—')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+        expect(await screen.findByText('340')).toBeInTheDocument();
+        expect(screen.getByText('Welcome back, Olena!')).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 });

@@ -17,6 +17,7 @@ import { ui } from '../../styles/classes';
 
 const RECENT_ENTRIES = 5;
 const PLACEHOLDER = '…';
+const NO_VALUE = '—';
 
 /** Dashboard without legacy money: points stats, progress, recent ledger activity (spec 11.6). */
 export function PointsDashboard() {
@@ -29,6 +30,8 @@ export function PointsDashboard() {
 
     const user = profile.data;
     const name = (user?.onboardingStatus?.firstNamePresent ? user.firstName : user?.displayName) || t('dashboard.defaultName');
+
+    const reputationValue = user ? fmt.points(user.reputation) : profile.error != null ? NO_VALUE : PLACEHOLDER;
 
     const renderLedger = () => {
         if (ledger.error) return <ErrorState message={getApiErrorMessage(ledger.error, t)} onRetry={ledger.reload} />;
@@ -47,11 +50,14 @@ export function PointsDashboard() {
             {balance.error != null && (
                 <div className="mb-6"><ErrorState message={getApiErrorMessage(balance.error, t)} onRetry={balance.reload} /></div>
             )}
+            {profile.error != null && (
+                <div className="mb-6"><ErrorState message={getApiErrorMessage(profile.error, t)} onRetry={profile.reload} /></div>
+            )}
 
             <div className={`mb-6 grid gap-4 sm:grid-cols-3 ${ui.appear}`}>
                 <StatsCard label={t('dashboard.stats.available')} value={balance.data ? fmt.points(balance.data.available) : PLACEHOLDER} icon={Sparkles} color="#22c55e" />
                 <StatsCard label={t('dashboard.stats.pending')} value={balance.data ? fmt.points(balance.data.pending) : PLACEHOLDER} icon={Clock} color="#eab308" />
-                <StatsCard label={t('tasks.reputation')} value={user ? fmt.points(user.reputation) : PLACEHOLDER} icon={Star} color="#a855f7" />
+                <StatsCard label={t('tasks.reputation')} value={reputationValue} icon={Star} color="#a855f7" />
             </div>
 
             <div className="mb-6 grid gap-4 lg:grid-cols-3">
