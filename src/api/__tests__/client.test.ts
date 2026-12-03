@@ -71,6 +71,32 @@ describe('api client', () => {
         unsubscribe();
     });
 
+    it('triggers maintenance mode when fetch fails with "Failed to fetch"', async () => {
+        const listener = vi.fn();
+        const unsubscribe = maintenanceEvent.subscribe(listener);
+        fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+        await expect(authenticatedFetch('/api/v1/offers')).rejects.toThrow('Failed to fetch');
+
+        expect(listener).toHaveBeenCalledTimes(1);
+        unsubscribe();
+    });
+
+    it('rethrows a network error without maintenance mode for a request with X-Idempotency-Key', async () => {
+        const listener = vi.fn();
+        const unsubscribe = maintenanceEvent.subscribe(listener);
+        fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+        const error = await authenticatedFetch('/api/v1/redemptions', {
+            method: 'POST',
+            headers: { 'x-idempotency-key': 'k-1' },
+        }).catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(TypeError);
+        expect(listener).not.toHaveBeenCalled();
+        unsubscribe();
+    });
+
     it('sends the bearer token and merges custom headers', async () => {
         fetchMock.mockResolvedValue(jsonResponse(201, { id: 'r1' }));
 

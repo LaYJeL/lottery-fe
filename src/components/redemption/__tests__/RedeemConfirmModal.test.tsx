@@ -13,6 +13,7 @@ vi.mock('../../../keycloak', () => ({ default: kc }));
 
 import { RedeemConfirmModal } from '../RedeemConfirmModal';
 import { anOption, aRedemption } from '../../../test/builders';
+import { maintenanceEvent } from '../../../utils/maintenanceEvent';
 
 const fetchMock = vi.fn();
 const option = anOption({ id: 'opt-1', title: 'Gift card 500 UAH', pointsCost: 13000 });
@@ -53,7 +54,11 @@ describe('RedeemConfirmModal', () => {
     });
 
     it('reuses the same key when retrying after a network error', async () => {
-        fetchMock.mockRejectedValueOnce(new TypeError('Network down')).mockResolvedValueOnce(json(201, aRedemption()));
+        // Chrome/Edge reject a dropped connection with this exact message; it must not switch to the
+        // maintenance page (which would unmount the modal and lose the key).
+        const maintenance = vi.fn();
+        const unsubscribe = maintenanceEvent.subscribe(maintenance);
+        fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(json(201, aRedemption()));
         const onSuccess = vi.fn();
         const user = userEvent.setup();
         render(<RedeemConfirmModal option={option} available={20000} onClose={vi.fn()} onSuccess={onSuccess} />);
@@ -66,6 +71,8 @@ describe('RedeemConfirmModal', () => {
         const keys = sentKeys();
         expect(keys).toHaveLength(2);
         expect(keys[1]).toBe(keys[0]);
+        expect(maintenance).not.toHaveBeenCalled();
+        unsubscribe();
     });
 
     it('uses a new key for the next submission after a success', async () => {

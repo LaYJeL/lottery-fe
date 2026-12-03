@@ -1,4 +1,5 @@
 import { apiRequest } from './client';
+import { IDEMPOTENCY_HEADER } from '../utils/idempotency';
 import type { PagedResponse } from '../types/common';
 import type {
     CreateRedemptionRequest,
@@ -18,7 +19,7 @@ export const redemptionService = {
     createRedemption: (req: CreateRedemptionRequest, idempotencyKey: string): Promise<RedemptionDto> =>
         apiRequest<RedemptionDto>('/api/v1/redemptions', {
             method: 'POST',
-            headers: { 'X-Idempotency-Key': idempotencyKey },
+            headers: { [IDEMPOTENCY_HEADER]: idempotencyKey },
             body: JSON.stringify(req),
         }),
 
