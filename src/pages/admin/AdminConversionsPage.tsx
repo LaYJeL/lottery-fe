@@ -10,6 +10,8 @@ import { SkeletonRows } from '../../components/common/Skeletons';
 import { EmptyState, ErrorState } from '../../components/common/StateMessages';
 import { ToastContainer } from '../../components/ui/Toast';
 import { useApiQuery } from '../../hooks/useApiQuery';
+import { usePageClamp } from '../../hooks/usePageClamp';
+import { useRefocusAfterRefresh } from '../../hooks/useRefocusAfterRefresh';
 import { useToast } from '../../hooks/useToast';
 import type { AdminConversionDto, ConversionReviewAction } from '../../types/admin';
 import type { ConversionStatus } from '../../types/points';
@@ -43,6 +45,9 @@ export default function AdminConversionsPage() {
         `admin-conversions:${filter}:${page}`,
     );
     const { reload } = list;
+    // CREDIT/DISMISS etc. remove rows from the review queue: step back if the page fell past the end.
+    const isClamping = usePageClamp(list.data, list.isLoading, page, setPage);
+    const markRefocus = useRefocusAfterRefresh(list.data);
 
     const filterOptions = useMemo(() => [
         { value: NEEDS_REVIEW, label: t('admin.conversions.needsReview') },
@@ -62,18 +67,20 @@ export default function AdminConversionsPage() {
     const handleReviewed = useCallback(() => {
         setTarget(null);
         toastSuccess(t('admin.conversions.reviewed'));
+        markRefocus();
         reload();
-    }, [reload, t, toastSuccess]);
+    }, [markRefocus, reload, t, toastSuccess]);
 
     const renderList = () => {
         if (list.error) return <ErrorState message={getApiErrorMessage(list.error, t)} onRetry={reload} />;
         if (!list.data) return <SkeletonRows />;
         if (list.data.content.length === 0) {
+            if (list.isLoading || isClamping) return <SkeletonRows />;
             return <EmptyState message={filter === NEEDS_REVIEW ? t('admin.conversions.empty') : t('common.empty')} />;
         }
         return (
             <>
-                <ConversionReviewTable conversions={list.data.content} onReview={handleReviewRequest} />
+                <ConversionReviewTable conversions={list.data.content} onReview={handleReviewRequest} actionsDisabled={list.isLoading} />
                 <Pagination page={list.data.page} onPageChange={setPage} disabled={list.isLoading} />
             </>
         );

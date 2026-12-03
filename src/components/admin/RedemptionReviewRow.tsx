@@ -22,6 +22,7 @@ interface RedemptionReviewRowProps extends RedemptionRowActions {
     /** Full voucher code once "Show code" loaded it; the list itself only has the masked code. */
     revealedCode: string | undefined;
     isRevealing: boolean;
+    actionsDisabled: boolean;
 }
 
 const STATUS_BADGE: Record<RedemptionStatus, BadgeVariant> = {
@@ -32,7 +33,7 @@ const STATUS_BADGE: Record<RedemptionStatus, BadgeVariant> = {
 };
 
 export const RedemptionReviewRow = memo(function RedemptionReviewRow({
-    redemption, revealedCode, isRevealing, onApprove, onReject, onVerifyPhone, onShowCode, onCopyError,
+    redemption, revealedCode, isRevealing, actionsDisabled, onApprove, onReject, onVerifyPhone, onShowCode, onCopyError,
 }: RedemptionReviewRowProps) {
     const { t } = useTranslation();
     const fmt = useFormatters();
@@ -49,7 +50,7 @@ export const RedemptionReviewRow = memo(function RedemptionReviewRow({
                         {redemption.phoneVerified ? t('admin.redemptions.phoneOk') : t('admin.redemptions.phoneNotVerified')}
                     </Badge>
                 </div>
-                <p className={`${ui.mono} mt-1 text-slate-500`}>{redemption.userId}</p>
+                <p className={`${ui.mono} mt-1 text-slate-400`}>{redemption.userId}</p>
             </td>
             <td className={ui.td}>
                 <p className="text-white">{redemption.optionTitle}</p>
@@ -75,10 +76,10 @@ export const RedemptionReviewRow = memo(function RedemptionReviewRow({
             </td>
             <td className={ui.td}>
                 <div className="flex min-w-32 flex-col gap-2">
-                    {isPending && <Button size="sm" variant="success" onClick={() => onApprove(redemption)}>{t('admin.redemptions.approve')}</Button>}
-                    {isPending && <Button size="sm" variant="danger" onClick={() => onReject(redemption)}>{t('admin.redemptions.reject')}</Button>}
+                    {isPending && <Button size="sm" variant="success" disabled={actionsDisabled} onClick={() => onApprove(redemption)}>{t('admin.redemptions.approve')}</Button>}
+                    {isPending && <Button size="sm" variant="danger" disabled={actionsDisabled} onClick={() => onReject(redemption)}>{t('admin.redemptions.reject')}</Button>}
                     {!redemption.phoneVerified && (
-                        <Button size="sm" variant="secondary" onClick={() => onVerifyPhone(redemption)}>{t('admin.redemptions.verifyPhone')}</Button>
+                        <Button size="sm" variant="secondary" disabled={actionsDisabled} onClick={() => onVerifyPhone(redemption)}>{t('admin.redemptions.verifyPhone')}</Button>
                     )}
                 </div>
             </td>

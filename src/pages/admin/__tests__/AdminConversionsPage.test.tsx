@@ -99,6 +99,32 @@ describe('AdminConversionsPage', () => {
         expect(mocks.list).toHaveBeenCalledTimes(1);
     });
 
+    it('moves back to the last page when a review empties a later page', async () => {
+        let reviewed = false;
+        mocks.list.mockImplementation(({ page = 0 }) => {
+            if (page === 0) return Promise.resolve(aPage([underReview], { totalElements: reviewed ? 20 : 21, totalPages: reviewed ? 1 : 2 }));
+            return Promise.resolve(reviewed
+                ? aPage([], { number: 1, totalElements: 20, totalPages: 1 })
+                : aPage([flagged], { number: 1, totalElements: 21, totalPages: 2 }));
+        });
+        mocks.review.mockImplementation(() => {
+            reviewed = true;
+            return Promise.resolve({ ...flagged, reviewRequired: false });
+        });
+        const user = userEvent.setup();
+        renderPage();
+
+        await row('conv-review');
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await user.click((await row('conv-flagged')).getByRole('button', { name: 'Dismiss' }));
+        await user.type(dialog().getByLabelText('Note (required)'), 'False alarm');
+        await user.click(dialog().getByRole('button', { name: 'Dismiss' }));
+
+        expect(await screen.findByTestId('conversion-conv-review')).toBeInTheDocument();
+        expect(mocks.list).toHaveBeenLastCalledWith({ needsReview: true, page: 0, size: 20 });
+        expect(screen.queryByText('Nothing to review')).not.toBeInTheDocument();
+    });
+
     it('shows the empty review queue message', async () => {
         mocks.list.mockResolvedValue(aPage([]));
         renderPage();

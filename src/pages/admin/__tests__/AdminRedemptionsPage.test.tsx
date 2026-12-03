@@ -160,6 +160,57 @@ describe('AdminRedemptionsPage', () => {
         expect(riskyRow.getByText('Released in last 7 days: 3,500 pts')).toHaveAttribute('data-highlight', 'true');
     });
 
+    it('moves back to the last page when a decision empties a later page', async () => {
+        const second = anAdminRedemption({ id: 'red-second', status: 'PENDING' });
+        let secondDecided = false;
+        mocks.list.mockImplementation(({ page = 0 }) => {
+            if (page === 0) return Promise.resolve(aPage([pending], { totalElements: secondDecided ? 20 : 21, totalPages: secondDecided ? 1 : 2 }));
+            return Promise.resolve(secondDecided
+                ? aPage([], { number: 1, totalElements: 20, totalPages: 1 })
+                : aPage([second], { number: 1, totalElements: 21, totalPages: 2 }));
+        });
+        mocks.reject.mockImplementation(() => {
+            secondDecided = true;
+            return Promise.resolve({ ...second, status: 'REJECTED' });
+        });
+        const user = userEvent.setup();
+        renderPage();
+
+        await row('red-pending');
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await user.click((await row('red-second')).getByRole('button', { name: 'Reject' }));
+        await user.type(dialog().getByLabelText('Rejection reason'), 'Duplicate account');
+        await user.click(dialog().getByRole('button', { name: 'Reject' }));
+
+        expect(await screen.findByTestId('redemption-red-pending')).toBeInTheDocument();
+        expect(mocks.list).toHaveBeenLastCalledWith({ status: 'PENDING', page: 0, size: 20 });
+        expect(screen.queryByText('No redemptions match this filter')).not.toBeInTheDocument();
+    });
+
+    it('disables the row decisions while the list reloads and moves focus to the heading once the row is gone', async () => {
+        let resolveReload: (value: ReturnType<typeof aPage<typeof pending>>) => void = () => undefined;
+        mocks.list
+            .mockResolvedValueOnce(aPage([pending]))
+            .mockImplementationOnce(() => new Promise(resolve => { resolveReload = resolve; }));
+        mocks.reject.mockResolvedValue({ ...pending, status: 'REJECTED' });
+        const user = userEvent.setup();
+        renderPage();
+
+        await user.click((await row('red-pending')).getByRole('button', { name: 'Reject' }));
+        await user.type(dialog().getByLabelText('Rejection reason'), 'Duplicate account');
+        await user.click(dialog().getByRole('button', { name: 'Reject' }));
+
+        expect(await screen.findByText('Redemption rejected')).toBeInTheDocument();
+        const staleRow = await row('red-pending');
+        expect(staleRow.getByRole('button', { name: 'Approve' })).toBeDisabled();
+        expect(staleRow.getByRole('button', { name: 'Reject' })).toBeDisabled();
+
+        resolveReload(aPage([]));
+
+        expect(await screen.findByText('No redemptions match this filter')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Redemptions' })).toHaveFocus();
+    });
+
     it('shows a retryable error when the list fails to load', async () => {
         mocks.list.mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'raw', null));
         const user = userEvent.setup();

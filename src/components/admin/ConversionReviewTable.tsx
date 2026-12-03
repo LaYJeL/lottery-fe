@@ -14,6 +14,8 @@ export type ReviewRequestHandler = (conversion: AdminConversionDto, action: Conv
 interface ConversionReviewTableProps {
     conversions: AdminConversionDto[];
     onReview: ReviewRequestHandler;
+    /** Disables the review buttons while the list reloads (rows may be stale). */
+    actionsDisabled?: boolean;
 }
 
 const STATUS_BADGE: Record<ConversionStatus, BadgeVariant> = {
@@ -32,7 +34,7 @@ const ACTION_VARIANT: Record<ConversionReviewAction, ButtonVariant> = {
 };
 
 /** Review queue rows (spec 11.6); only the actions valid for the row's state are offered (spec 8.4). */
-export function ConversionReviewTable({ conversions, onReview }: ConversionReviewTableProps) {
+export function ConversionReviewTable({ conversions, onReview, actionsDisabled = false }: ConversionReviewTableProps) {
     const { t } = useTranslation();
     const columns = [
         t('admin.conversions.created'), t('admin.conversions.network'), t('admin.conversions.user'), t('admin.conversions.payout'),
@@ -41,12 +43,20 @@ export function ConversionReviewTable({ conversions, onReview }: ConversionRevie
     ];
     return (
         <AdminTable caption={t('admin.conversions.title')} columns={columns}>
-            {conversions.map(conversion => <ConversionRow key={conversion.id} conversion={conversion} onReview={onReview} />)}
+            {conversions.map(conversion => (
+                <ConversionRow key={conversion.id} conversion={conversion} onReview={onReview} actionsDisabled={actionsDisabled} />
+            ))}
         </AdminTable>
     );
 }
 
-const ConversionRow = memo(function ConversionRow({ conversion, onReview }: { conversion: AdminConversionDto; onReview: ReviewRequestHandler }) {
+interface ConversionRowProps {
+    conversion: AdminConversionDto;
+    onReview: ReviewRequestHandler;
+    actionsDisabled: boolean;
+}
+
+const ConversionRow = memo(function ConversionRow({ conversion, onReview, actionsDisabled }: ConversionRowProps) {
     const { t } = useTranslation();
     const fmt = useFormatters();
     const actions = conversionReviewActions(conversion);
@@ -57,7 +67,7 @@ const ConversionRow = memo(function ConversionRow({ conversion, onReview }: { co
             <td className={ui.td}>
                 <p className="text-white">{conversion.networkCode}</p>
                 {conversion.offerName && <p className="text-xs text-slate-400">{conversion.offerName}</p>}
-                <p className={`${ui.mono} text-slate-500`} title={t('admin.conversions.txnId')}>{conversion.externalTxnId}</p>
+                <p className={`${ui.mono} text-slate-400`} title={t('admin.conversions.txnId')}>{conversion.externalTxnId}</p>
             </td>
             <td className={ui.td}><p className={ui.mono}>{conversion.userId}</p></td>
             <td className={`${ui.td} whitespace-nowrap tabular-nums`}>{fmt.money(conversion.payoutAmount, conversion.payoutCurrency)}</td>
@@ -73,7 +83,7 @@ const ConversionRow = memo(function ConversionRow({ conversion, onReview }: { co
             <td className={ui.td}>
                 <div className="flex min-w-32 flex-col gap-2">
                     {actions.map(action => (
-                        <Button key={action} size="sm" variant={ACTION_VARIANT[action]} onClick={() => onReview(conversion, action)}>
+                        <Button key={action} size="sm" variant={ACTION_VARIANT[action]} disabled={actionsDisabled} onClick={() => onReview(conversion, action)}>
                             {t(REVIEW_ACTION_LABEL[action])}
                         </Button>
                     ))}

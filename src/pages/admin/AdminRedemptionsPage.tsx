@@ -12,6 +12,8 @@ import { SkeletonRows } from '../../components/common/Skeletons';
 import { EmptyState, ErrorState } from '../../components/common/StateMessages';
 import { ToastContainer } from '../../components/ui/Toast';
 import { useApiQuery } from '../../hooks/useApiQuery';
+import { usePageClamp } from '../../hooks/usePageClamp';
+import { useRefocusAfterRefresh } from '../../hooks/useRefocusAfterRefresh';
 import { useToast } from '../../hooks/useToast';
 import type { AdminRedemptionDto } from '../../types/admin';
 import type { RedemptionStatus } from '../../types/redemption';
@@ -41,6 +43,9 @@ export default function AdminRedemptionsPage() {
         `admin-redemptions:${status}:${page}`,
     );
     const { reload } = list;
+    // Approving/rejecting removes rows from the PENDING queue: step back if the page fell past the end.
+    const isClamping = usePageClamp(list.data, list.isLoading, page, setPage);
+    const markRefocus = useRefocusAfterRefresh(list.data);
 
     const statusOptions = useMemo(() => [
         ...STATUSES.map(value => ({ value, label: t(`admin.redemptions.statuses.${value}`) })),
@@ -57,8 +62,9 @@ export default function AdminRedemptionsPage() {
         setRejectTarget(null);
         setPhoneTarget(null);
         toastSuccess(message);
+        markRefocus();
         reload();
-    }, [reload, toastSuccess]);
+    }, [markRefocus, reload, toastSuccess]);
 
     const handleApproved = useCallback(() => afterDecision(t('admin.redemptions.approved')), [afterDecision, t]);
     const handleRejected = useCallback(() => afterDecision(t('admin.redemptions.rejected')), [afterDecision, t]);
@@ -87,7 +93,9 @@ export default function AdminRedemptionsPage() {
     const renderList = () => {
         if (list.error) return <ErrorState message={getApiErrorMessage(list.error, t)} onRetry={reload} />;
         if (!list.data) return <SkeletonRows />;
-        if (list.data.content.length === 0) return <EmptyState message={t('admin.redemptions.empty')} />;
+        if (list.data.content.length === 0) {
+            return list.isLoading || isClamping ? <SkeletonRows /> : <EmptyState message={t('admin.redemptions.empty')} />;
+        }
         return (
             <>
                 <RedemptionReviewTable
@@ -99,6 +107,7 @@ export default function AdminRedemptionsPage() {
                     onVerifyPhone={setPhoneTarget}
                     onShowCode={handleShowCode}
                     onCopyError={handleCopyError}
+                    actionsDisabled={list.isLoading}
                 />
                 <Pagination page={list.data.page} onPageChange={setPage} disabled={list.isLoading} />
             </>
