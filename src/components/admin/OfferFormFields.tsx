@@ -51,12 +51,12 @@ export function OfferFormFields({ form, networks, offer }: OfferFormFieldsProps)
             <TextAreaField name="description" label={t('admin.offers.description')} value={values.description} onValueChange={setText} error={errorText('description')} />
             <TextField
                 name="trackingUrlTemplate" label={t('admin.offers.trackingUrl')} value={values.trackingUrlTemplate} onValueChange={setText}
-                error={errorText('trackingUrlTemplate')} type="url" inputMode="url" maxLength={MAX_TRACKING_URL} placeholder="https://" spellCheck={false}
+                error={errorText('trackingUrlTemplate')} type="url" inputMode="url" maxLength={MAX_TRACKING_URL} placeholder={t('admin.urlPlaceholder')} spellCheck={false}
                 className="font-mono text-sm"
             />
             <TextField
                 name="imageUrl" label={t('admin.offers.imageUrl')} value={values.imageUrl} onValueChange={setText} error={errorText('imageUrl')}
-                type="url" inputMode="url" maxLength={MAX_OFFER_IMAGE_URL} placeholder="https://"
+                type="url" inputMode="url" maxLength={MAX_OFFER_IMAGE_URL} placeholder={t('admin.urlPlaceholder')}
             />
             <div className="grid gap-4 sm:grid-cols-2">
                 <TextField
@@ -81,7 +81,7 @@ export function OfferFormFields({ form, networks, offer }: OfferFormFieldsProps)
                 <div className="sm:col-span-2">
                     <TextField
                         name="countryCodes" label={t('admin.offers.countryCodes')} value={values.countryCodes} onValueChange={setCountries}
-                        error={errorText('countryCodes')} placeholder="UA, PL" autoComplete="off" spellCheck={false}
+                        error={errorText('countryCodes')} placeholder={t('admin.offers.countriesPlaceholder')} autoComplete="off" spellCheck={false}
                     />
                 </div>
                 <TextField

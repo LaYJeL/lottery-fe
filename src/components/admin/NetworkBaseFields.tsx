@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField, SelectField, TextAreaField, TextField } from './form/FormFields';
 import type { UseAdminFormReturn } from '../../hooks/useAdminForm';
-import { ADAPTER_TYPES, POSTBACK_MODES, type NetworkFormValues } from '../../utils/networkForm';
+import {
+    ADAPTER_TYPES, POSTBACK_MODES, SERVER_DEFAULT_HOLD_DAYS, SERVER_DEFAULT_MARGIN_PERCENT, type NetworkFormValues,
+} from '../../utils/networkForm';
 
 type Form = UseAdminFormReturn<NetworkFormValues>;
 
@@ -49,10 +51,12 @@ export function NetworkBaseFields({ values, errorText, setText, setFlag, isEdit 
                 <TextField
                     name="marginPercent" label={t('admin.networks.margin')} value={values.marginPercent} onValueChange={setText}
                     error={errorText('marginPercent')} type="number" inputMode="decimal" min={0} max={99.99} step="0.01"
+                    hint={t('admin.networks.marginHint', SERVER_DEFAULT_MARGIN_PERCENT)}
                 />
                 <TextField
                     name="holdDays" label={t('admin.networks.holdDays')} value={values.holdDays} onValueChange={setText}
                     error={errorText('holdDays')} type="number" inputMode="numeric" min={1} max={180} step={1}
+                    hint={t('admin.networks.holdDaysHint', SERVER_DEFAULT_HOLD_DAYS)}
                 />
                 <TextField
                     name="maxPayoutPerConversion" label={t('admin.networks.maxPayout')} value={values.maxPayoutPerConversion} onValueChange={setText}

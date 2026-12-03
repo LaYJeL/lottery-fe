@@ -390,7 +390,10 @@
             "maxPayoutValue": "Max payout: {{value}}",
             "network": "Network",
             "secretRefHint": "The secret itself is configured on the server, never in this form.",
-            "statsValue": "{{reversed}} of {{total}} conversions"
+            "statsValue": "{{reversed}} of {{total}} conversions",
+            "signatureParamPlaceholder": "sig",
+            "marginHint": "The server enforces the configured range (default {{min}}–{{max}}%).",
+            "holdDaysHint": "The server enforces the configured range (default {{min}}–{{max}} days)."
         },
         "offers": {
             "create": "New offer",
@@ -422,7 +425,8 @@
             "perUserUnlimited": "Per user: unlimited",
             "perUserValue": "Per user: {{value}}",
             "savedWithMax": "Offer saved. Max allowed reward: {{points}} pts",
-            "selectNetwork": "Select a network"
+            "selectNetwork": "Select a network",
+            "countriesPlaceholder": "UA, PL"
         },
         "actions": "Actions",
         "edit": "Edit",
@@ -447,7 +451,8 @@
             "slug": "Use 2–32 lowercase letters or digits",
             "paramName": "Use 1–64 letters, digits or underscores",
             "marginRange": "Enter a percentage from 0 up to (not including) 100"
-        }
+        },
+        "urlPlaceholder": "https://"
     },
     "tasks": {
         "reputation": "Reputation",
@@ -467,7 +472,9 @@
         "phone": "Phone number",
         "birthDate": "Birth date",
         "verifyPhone": "Verify",
-        "verificationCode": "Verification code"
+        "verificationCode": "Verification code",
+        "phonePlaceholder": "+380...",
+        "codePlaceholder": "123456"
     },
     "dashboard": {
         "welcome": "Welcome back, {{name}}!",

@@ -390,7 +390,10 @@
             "maxPayoutValue": "Макс. выплата: {{value}}",
             "network": "Сеть",
             "secretRefHint": "Сам секрет задаётся на сервере, а не в этой форме.",
-            "statsValue": "{{reversed}} из {{total}} конверсий"
+            "statsValue": "{{reversed}} из {{total}} конверсий",
+            "signatureParamPlaceholder": "sig",
+            "marginHint": "Сервер проверяет настроенный диапазон (по умолчанию {{min}}–{{max}}%).",
+            "holdDaysHint": "Сервер проверяет настроенный диапазон (по умолчанию {{min}}–{{max}} дн.)."
         },
         "offers": {
             "create": "Новое предложение",
@@ -422,7 +425,8 @@
             "perUserUnlimited": "На пользователя: без ограничений",
             "perUserValue": "На пользователя: {{value}}",
             "savedWithMax": "Предложение сохранено. Максимальная награда: {{points}} б.",
-            "selectNetwork": "Выберите сеть"
+            "selectNetwork": "Выберите сеть",
+            "countriesPlaceholder": "UA, PL"
         },
         "actions": "Действия",
         "edit": "Изменить",
@@ -447,7 +451,8 @@
             "slug": "2–32 строчные латинские буквы или цифры",
             "paramName": "1–64 латинские буквы, цифры или подчёркивания",
             "marginRange": "Введите процент от 0 до значения меньше 100"
-        }
+        },
+        "urlPlaceholder": "https://"
     },
     "tasks": {
         "reputation": "Репутация",
@@ -467,7 +472,9 @@
         "phone": "Номер телефона",
         "birthDate": "Дата рождения",
         "verifyPhone": "Подтвердить",
-        "verificationCode": "Код подтверждения"
+        "verificationCode": "Код подтверждения",
+        "phonePlaceholder": "+380...",
+        "codePlaceholder": "123456"
     },
     "dashboard": {
         "welcome": "С возвращением, {{name}}!",

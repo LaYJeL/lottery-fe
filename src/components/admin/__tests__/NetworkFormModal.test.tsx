@@ -99,6 +99,8 @@ describe('NetworkFormModal', () => {
         expect(screen.getByLabelText('Code')).toBeDisabled();
         expect(screen.getByLabelText('Adapter')).toBeDisabled();
         expect(screen.getByLabelText('Platform margin (%)')).toHaveValue(30);
+        expect(screen.getByLabelText('Platform margin (%)')).toHaveAccessibleDescription('The server enforces the configured range (default 20–50%).');
+        expect(screen.getByLabelText('Hold (days)')).toHaveAccessibleDescription('The server enforces the configured range (default 7–180 days).');
         await user.selectOptions(screen.getByLabelText('Postback mode'), 'QUARANTINE');
         await user.click(screen.getByRole('button', { name: 'Save' }));
 

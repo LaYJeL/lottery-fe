@@ -46,7 +46,7 @@ export function PhoneVerificationField({
                     value={phoneNumber}
                     onChange={onInputChange}
                     className={`${ui.input} sm:flex-1`}
-                    placeholder="+380..."
+                    placeholder={t('profile.phonePlaceholder')}
                     autoComplete="tel"
                     aria-describedby={verificationState.error ? errorId : undefined}
                 />
@@ -65,7 +65,7 @@ export function PhoneVerificationField({
                             autoComplete="one-time-code"
                             value={verificationState.code}
                             onChange={(e) => onVerificationCodeChange(e.target.value)}
-                            placeholder="123456"
+                            placeholder={t('profile.codePlaceholder')}
                             className={`${ui.input} w-32`}
                         />
                         <Button type="button" variant="success" onClick={onConfirmVerification} isLoading={verificationState.isLoading}>

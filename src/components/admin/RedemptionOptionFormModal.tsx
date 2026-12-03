@@ -96,7 +96,7 @@ function OptionForm({ option, onClose, onSaved }: OptionFormProps) {
             </div>
             <TextField
                 name="imageUrl" label={t('admin.options.imageUrl')} value={values.imageUrl} onValueChange={setText} error={errorText('imageUrl')}
-                type="url" inputMode="url" maxLength={MAX_IMAGE_URL} placeholder="https://"
+                type="url" inputMode="url" maxLength={MAX_IMAGE_URL} placeholder={t('admin.urlPlaceholder')}
             />
             <div className="grid items-end gap-4 sm:grid-cols-2">
                 <TextField

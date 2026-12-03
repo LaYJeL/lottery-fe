@@ -390,7 +390,10 @@
             "maxPayoutValue": "Макс. виплата: {{value}}",
             "network": "Мережа",
             "secretRefHint": "Сам секрет задається на сервері, а не в цій формі.",
-            "statsValue": "{{reversed}} з {{total}} конверсій"
+            "statsValue": "{{reversed}} з {{total}} конверсій",
+            "signatureParamPlaceholder": "sig",
+            "marginHint": "Сервер перевіряє налаштований діапазон (за замовчуванням {{min}}–{{max}}%).",
+            "holdDaysHint": "Сервер перевіряє налаштований діапазон (за замовчуванням {{min}}–{{max}} дн.)."
         },
         "offers": {
             "create": "Нова пропозиція",
@@ -422,7 +425,8 @@
             "perUserUnlimited": "На користувача: без обмежень",
             "perUserValue": "На користувача: {{value}}",
             "savedWithMax": "Пропозицію збережено. Максимальна нагорода: {{points}} б.",
-            "selectNetwork": "Оберіть мережу"
+            "selectNetwork": "Оберіть мережу",
+            "countriesPlaceholder": "UA, PL"
         },
         "actions": "Дії",
         "edit": "Змінити",
@@ -447,7 +451,8 @@
             "slug": "2–32 малі латинські літери або цифри",
             "paramName": "1–64 латинські літери, цифри або підкреслення",
             "marginRange": "Введіть відсоток від 0 до значення менше 100"
-        }
+        },
+        "urlPlaceholder": "https://"
     },
     "tasks": {
         "reputation": "Репутація",
@@ -467,7 +472,9 @@
         "phone": "Номер телефону",
         "birthDate": "Дата народження",
         "verifyPhone": "Підтвердити",
-        "verificationCode": "Код підтвердження"
+        "verificationCode": "Код підтвердження",
+        "phonePlaceholder": "+380...",
+        "codePlaceholder": "123456"
     },
     "dashboard": {
         "welcome": "З поверненням, {{name}}!",

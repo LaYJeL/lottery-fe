@@ -71,7 +71,7 @@ export function GenericConfigFields({ values, errorText, setText, showTokenHint 
                 />
                 <TextField
                     name="signatureParam" label={t('admin.networks.signatureParam')} value={values.signatureParam} onValueChange={setText}
-                    error={errorText('signatureParam')} placeholder="sig" maxLength={64} autoComplete="off" spellCheck={false} className="font-mono"
+                    error={errorText('signatureParam')} placeholder={t('admin.networks.signatureParamPlaceholder')} maxLength={64} autoComplete="off" spellCheck={false} className="font-mono"
                 />
             </div>
             <TextField

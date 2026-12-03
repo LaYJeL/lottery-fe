@@ -44,6 +44,13 @@ const PARAM = /^[A-Za-z0-9_]{1,64}$/;
 const MAX_NAME = 120;
 const MAX_HOLD_DAYS = 180;
 
+/**
+ * Documented server defaults (`app.points.min-margin` / `max-margin` / `min-hold-days`, spec 3), shown as hints only:
+ * the bounds are server config, so the client keeps its looser checks and the server decides.
+ */
+export const SERVER_DEFAULT_MARGIN_PERCENT = { min: 20, max: 50 } as const;
+export const SERVER_DEFAULT_HOLD_DAYS = { min: 7, max: MAX_HOLD_DAYS } as const;
+
 const GENERIC_DEFAULTS = {
     clickIdParam: '', txnIdParam: '', payoutParam: '', currencyParam: '', statusParam: '',
     approvedValues: '', pendingValues: '', reversedValues: '', signatureMode: 'HMAC_SHA256' as GenericSignatureMode,
