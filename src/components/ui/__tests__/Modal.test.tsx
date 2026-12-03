@@ -137,6 +137,23 @@ describe('Modal', () => {
         document.body.style.overflow = '';
     });
 
+    it('ignores Escape, backdrop click and the X button while closeDisabled', async () => {
+        const onClose = vi.fn();
+        const user = userEvent.setup();
+        const { rerender } = render(<Modal isOpen onClose={onClose} title="Busy" closeDisabled><button>Working</button></Modal>);
+        const closeButton = screen.getByRole('button', { name: 'Close' });
+
+        expect(closeButton).toBeDisabled();
+        await user.keyboard('{Escape}');
+        await user.click(screen.getByRole('dialog').parentElement!);
+        await user.click(closeButton);
+        expect(onClose).not.toHaveBeenCalled();
+
+        rerender(<Modal isOpen onClose={onClose} title="Busy"><button>Working</button></Modal>);
+        await user.keyboard('{Escape}');
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
     it('focuses the dialog itself when it has no focusable content', async () => {
         render(<Modal isOpen onClose={() => {}} showCloseButton={false}><p>Read only</p></Modal>);
         expect(screen.getByRole('dialog')).toHaveFocus();

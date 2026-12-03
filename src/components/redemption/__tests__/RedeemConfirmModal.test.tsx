@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 
 const kc = vi.hoisted(() => ({
     authenticated: true,
@@ -91,6 +92,39 @@ describe('RedeemConfirmModal', () => {
         await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(2));
         const keys = sentKeys();
         expect(keys[1]).not.toBe(keys[0]);
+    });
+
+    it('cannot be dismissed while the POST is in flight, so a failure is still shown', async () => {
+        let answer: (response: Response) => void = () => {};
+        fetchMock.mockReturnValue(new Promise<Response>(resolve => { answer = resolve; }));
+        const onClose = vi.fn();
+        const onSuccess = vi.fn();
+        function Page() {
+            const [open, setOpen] = useState(true);
+            const close = () => { onClose(); setOpen(false); };
+            return <RedeemConfirmModal option={open ? option : null} available={20000} onClose={close} onSuccess={onSuccess} />;
+        }
+        const user = userEvent.setup();
+        render(<Page />);
+
+        await user.click(screen.getByRole('button', { name: 'Redeem' }));
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        const closeButton = screen.getByRole('button', { name: 'Close' });
+        expect(closeButton).toBeDisabled();
+        await user.keyboard('{Escape}');
+        await user.click(screen.getByRole('dialog').parentElement!);
+        await user.click(closeButton);
+        expect(onClose).not.toHaveBeenCalled();
+
+        answer(errorBody(400, 'INSUFFICIENT_POINTS'));
+
+        expect(await screen.findByRole('alert')).toHaveTextContent("You don't have enough available points.");
+        expect(onSuccess).not.toHaveBeenCalled();
+        // Once the request has settled the dialog closes normally again.
+        expect(screen.getByRole('button', { name: 'Close' })).toBeEnabled();
+        await user.keyboard('{Escape}');
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     it('shows INSUFFICIENT_POINTS inline', async () => {

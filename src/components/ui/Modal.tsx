@@ -12,6 +12,8 @@ interface ModalProps {
     children: React.ReactNode;
     size?: ModalSize;
     showCloseButton?: boolean;
+    /** Blocks every way of closing (Escape, backdrop, X) and disables the X, e.g. while a request is in flight. */
+    closeDisabled?: boolean;
 }
 
 const SIZE_CLASSES: Record<ModalSize, string> = {
@@ -39,8 +41,8 @@ let overflowBeforeStack = '';
 
 /**
  * Accessible dialog (spec 11.1): focus moves inside on open, Tab/Shift+Tab are
- * trapped, Escape closes, focus returns to the opener on close, and the title
- * is linked through a per-instance `aria-labelledby` id.
+ * trapped, Escape closes (unless `closeDisabled`), focus returns to the opener
+ * on close, and the title is linked through a per-instance `aria-labelledby` id.
  * Mobile-first: bottom sheet on small screens, centred card from `sm` up.
  */
 export function Modal({
@@ -50,15 +52,18 @@ export function Modal({
     children,
     size = 'md',
     showCloseButton = true,
+    closeDisabled = false,
 }: ModalProps) {
     const { t } = useTranslation();
     const titleId = useId();
     const dialogRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
+    const closeDisabledRef = useRef(closeDisabled);
 
     useEffect(() => {
         onCloseRef.current = onClose;
-    }, [onClose]);
+        closeDisabledRef.current = closeDisabled;
+    }, [onClose, closeDisabled]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -76,7 +81,7 @@ export function Modal({
             if (modalStack[modalStack.length - 1] !== token) return;
             if (event.key === 'Escape') {
                 event.preventDefault();
-                onCloseRef.current();
+                if (!closeDisabledRef.current) onCloseRef.current();
                 return;
             }
             if (event.key !== 'Tab') return;
@@ -117,7 +122,7 @@ export function Modal({
         <div
             className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in"
             onClick={(e) => {
-                if (e.target === e.currentTarget) onClose();
+                if (e.target === e.currentTarget && !closeDisabled) onClose();
             }}
         >
             <div
@@ -139,8 +144,9 @@ export function Modal({
                             <button
                                 type="button"
                                 onClick={onClose}
+                                disabled={closeDisabled}
                                 aria-label={t('common.close')}
-                                className="ml-auto rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400"
+                                className="ml-auto rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-400 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-400"
                             >
                                 <X size={22} aria-hidden="true" />
                             </button>

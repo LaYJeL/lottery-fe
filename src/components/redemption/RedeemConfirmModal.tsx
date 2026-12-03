@@ -20,10 +20,23 @@ interface RedeemConfirmModalProps {
 
 export function RedeemConfirmModal({ option, available, onClose, onSuccess }: RedeemConfirmModalProps) {
     const { t } = useTranslation();
+    // Held here, not in the content, so the dialog cannot be dismissed (Escape, backdrop, X) while the POST is in
+    // flight: closing would unmount the content and a failure would then vanish without a message.
+    const [isSubmitting, setIsSubmitting] = useState(false);
     return (
-        <Modal isOpen={option !== null} onClose={onClose} title={t('redemption.confirmTitle')}>
+        <Modal isOpen={option !== null} onClose={onClose} closeDisabled={isSubmitting} title={t('redemption.confirmTitle')}>
             {/* Mounted per opening: the idempotency key and re-auth state live exactly as long as the modal is open. */}
-            {option && <ConfirmContent key={option.id} option={option} available={available} onClose={onClose} onSuccess={onSuccess} />}
+            {option && (
+                <ConfirmContent
+                    key={option.id}
+                    option={option}
+                    available={available}
+                    isSubmitting={isSubmitting}
+                    onSubmittingChange={setIsSubmitting}
+                    onClose={onClose}
+                    onSuccess={onSuccess}
+                />
+            )}
         </Modal>
     );
 }
@@ -31,21 +44,22 @@ export function RedeemConfirmModal({ option, available, onClose, onSuccess }: Re
 interface ConfirmContentProps {
     option: RedemptionOptionDto;
     available: number;
+    isSubmitting: boolean;
+    onSubmittingChange: (isSubmitting: boolean) => void;
     onClose: () => void;
     onSuccess: (redemption: RedemptionDto) => void;
 }
 
-function ConfirmContent({ option, available, onClose, onSuccess }: ConfirmContentProps) {
+function ConfirmContent({ option, available, isSubmitting, onSubmittingChange, onClose, onSuccess }: ConfirmContentProps) {
     const { t } = useTranslation();
     const fmt = useFormatters();
     // Generated when the modal opens and reused for every retry of this submission (spec 8.1, 11.6).
     const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
     const [needsReauth, setNeedsReauth] = useState(() => !isRecentAuth());
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const handleSubmit = async () => {
-        setIsSubmitting(true);
+        onSubmittingChange(true);
         setError(null);
         try {
             const redemption = await redemptionService.createRedemption({ optionId: option.id }, idempotencyKey);
@@ -58,7 +72,7 @@ function ConfirmContent({ option, available, onClose, onSuccess }: ConfirmConten
                 setError(getApiErrorMessage(err, t));
             }
         } finally {
-            setIsSubmitting(false);
+            onSubmittingChange(false);
         }
     };
 
