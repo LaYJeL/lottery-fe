@@ -85,6 +85,58 @@ describe('Modal', () => {
         expect(screen.getByRole('dialog', { name: 'First' })).toBe(first);
     });
 
+    it('moves focus to the page heading when the opener is gone on close', async () => {
+        function RemovingOpener() {
+            const [open, setOpen] = useState(false);
+            const [showOpener, setShowOpener] = useState(true);
+            return (
+                <>
+                    <h1 tabIndex={-1} data-focus-fallback="">Page title</h1>
+                    {showOpener && <button onClick={() => setOpen(true)}>Open row action</button>}
+                    <Modal isOpen={open} onClose={() => setOpen(false)} title="Decision">
+                        <button onClick={() => { setShowOpener(false); setOpen(false); }}>Decide</button>
+                    </Modal>
+                </>
+            );
+        }
+        const user = userEvent.setup();
+        render(<RemovingOpener />);
+        await user.click(screen.getByRole('button', { name: 'Open row action' }));
+
+        await user.click(screen.getByRole('button', { name: 'Decide' }));
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Page title' })).toHaveFocus();
+    });
+
+    it('restores body overflow only after the last of stacked modals closes, in any order', () => {
+        document.body.style.overflow = 'auto';
+        const { rerender } = render(
+            <>
+                <Modal isOpen onClose={() => {}} title="Bottom"><p>a</p></Modal>
+                <Modal isOpen onClose={() => {}} title="Top"><p>b</p></Modal>
+            </>,
+        );
+        expect(document.body.style.overflow).toBe('hidden');
+
+        // Close the bottom one first, then the top one.
+        rerender(
+            <>
+                <Modal isOpen={false} onClose={() => {}} title="Bottom"><p>a</p></Modal>
+                <Modal isOpen onClose={() => {}} title="Top"><p>b</p></Modal>
+            </>,
+        );
+        expect(document.body.style.overflow).toBe('hidden');
+        rerender(
+            <>
+                <Modal isOpen={false} onClose={() => {}} title="Bottom"><p>a</p></Modal>
+                <Modal isOpen={false} onClose={() => {}} title="Top"><p>b</p></Modal>
+            </>,
+        );
+        expect(document.body.style.overflow).toBe('auto');
+        document.body.style.overflow = '';
+    });
+
     it('focuses the dialog itself when it has no focusable content', async () => {
         render(<Modal isOpen onClose={() => {}} showCloseButton={false}><p>Read only</p></Modal>);
         expect(screen.getByRole('dialog')).toHaveFocus();

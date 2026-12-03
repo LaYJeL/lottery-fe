@@ -36,12 +36,12 @@ export function ConversionList({ conversions }: ConversionListProps) {
                     <li key={conversion.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
                             <p className="truncate font-medium text-white">{conversion.offerTitle ?? conversion.networkName}</p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-400">
                                 {conversion.offerTitle ? `${conversion.networkName} · ` : ''}{fmt.dateTime(conversion.createdAt)}
                             </p>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
-                            <span className={`text-lg font-semibold tabular-nums ${voided ? 'text-slate-500 line-through' : 'text-green-400'}`}>
+                            <span className={`text-lg font-semibold tabular-nums ${voided ? 'text-slate-400 line-through' : 'text-green-400'}`}>
                                 {t('offers.reward', { points: fmt.points(conversion.rewardPoints) })}
                             </span>
                             <div className="flex flex-wrap items-center gap-2">

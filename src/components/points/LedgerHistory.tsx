@@ -39,7 +39,7 @@ export function LedgerHistory({ entries }: LedgerHistoryProps) {
                                 <Badge size="sm" variant={ACCOUNT_BADGE[entry.accountType]}>{t(`points.account.${entry.accountType}`)}</Badge>
                             </div>
                             {entry.description && <p className="mt-0.5 truncate text-sm text-slate-400">{entry.description}</p>}
-                            <p className="mt-0.5 text-xs text-slate-500">{fmt.dateTime(entry.createdAt)}</p>
+                            <p className="mt-0.5 text-xs text-slate-400">{fmt.dateTime(entry.createdAt)}</p>
                         </div>
                         <div className="shrink-0 text-left sm:text-right">
                             <p className={`text-lg font-semibold tabular-nums ${TONE_CLASS[tone]}`} data-tone={tone}>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
+import { focusPageFallback } from '../../utils/focus';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -33,6 +34,8 @@ function getFocusable(container: HTMLElement): HTMLElement[] {
 
 /** Open modals, innermost last: only the top one handles Escape/Tab. */
 const modalStack: symbol[] = [];
+/** Body overflow before the first modal opened; restored when the last one closes, whatever the closing order. */
+let overflowBeforeStack = '';
 
 /**
  * Accessible dialog (spec 11.1): focus moves inside on open, Tab/Shift+Tab are
@@ -63,11 +66,10 @@ export function Modal({
         if (!dialog) return;
 
         const token = Symbol('modal');
+        if (modalStack.length === 0) overflowBeforeStack = document.body.style.overflow;
         modalStack.push(token);
         const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         (getFocusable(dialog)[0] ?? dialog).focus();
-
-        const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -102,8 +104,10 @@ export function Modal({
             document.removeEventListener('keydown', handleKeyDown);
             const index = modalStack.indexOf(token);
             if (index !== -1) modalStack.splice(index, 1);
-            if (modalStack.length === 0) document.body.style.overflow = previousOverflow;
+            if (modalStack.length === 0) document.body.style.overflow = overflowBeforeStack;
+            // The opener can be gone (e.g. a row button removed meanwhile): fall back to the page heading.
             if (opener && opener.isConnected) opener.focus();
+            else focusPageFallback();
         };
     }, [isOpen]);
 

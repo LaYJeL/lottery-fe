@@ -34,7 +34,7 @@ export function MyRedemptionsList({ redemptions, onCancel, onCopyError }: MyRede
                                 {' · '}
                                 {t('redemption.faceValue', { value: fmt.money(redemption.faceValue, redemption.faceCurrency) })}
                             </p>
-                            <p className="text-xs text-slate-500">{fmt.dateTime(redemption.createdAt)}</p>
+                            <p className="text-xs text-slate-400">{fmt.dateTime(redemption.createdAt)}</p>
                         </div>
                         <Badge size="sm" variant={STATUS_BADGE[redemption.status]}>{t(`redemption.status.${redemption.status}`)}</Badge>
                     </div>

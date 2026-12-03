@@ -32,7 +32,7 @@ const OfferRow = memo(function OfferRow({ offer, onEdit }: { offer: AdminOfferDt
         <tr data-testid={`offer-${offer.externalId}`}>
             <td className={`${ui.td} min-w-48`}>
                 <p className="font-medium text-white">{offer.title}</p>
-                <p className={`${ui.mono} text-slate-500`}>{offer.externalId}</p>
+                <p className={`${ui.mono} text-slate-400`}>{offer.externalId}</p>
             </td>
             <td className={`${ui.td} font-mono text-xs`}>{offer.networkCode}</td>
             <td className={`${ui.td} whitespace-nowrap tabular-nums`}>{fmt.money(offer.payout, offer.payoutCurrency)}</td>
