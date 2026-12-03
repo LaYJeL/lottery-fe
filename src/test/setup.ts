@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom';
+import i18n from '../i18n';
+
+// Real translations in tests (spec 12.4); always English regardless of jsdom's navigator.
+void i18n.changeLanguage('en');
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import type { TaskDto, TaskCategory, TaskActionType } from '../../types/task';
 import { labelStyle, inputStyle } from './taskStyles';
+import { features } from '../../config/features';
 
 interface TaskFormModalProps {
     isOpen: boolean;
@@ -118,7 +119,7 @@ export function TaskFormModal({ isOpen, editingTask, formData, onClose, onSubmit
                         />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: features.legacyMoney ? '1fr 1fr 1fr' : '1fr 1fr', gap: '1rem' }}>
                         <div>
                             <label style={labelStyle}>Target Count</label>
                             <input
@@ -139,16 +140,19 @@ export function TaskFormModal({ isOpen, editingTask, formData, onClose, onSubmit
                                 onChange={e => onFormChange({ ...formData, rewardPoints: Number(e.target.value) })}
                             />
                         </div>
-                        <div>
-                            <label style={labelStyle}>Reward Currency</label>
-                            <input
-                                type="number"
-                                min="0"
-                                style={inputStyle}
-                                value={formData.rewardCurrency}
-                                onChange={e => onFormChange({ ...formData, rewardCurrency: Number(e.target.value) })}
-                            />
-                        </div>
+                        {/* Currency rewards are frozen with the legacy money features (spec 11.6). */}
+                        {features.legacyMoney && (
+                            <div>
+                                <label style={labelStyle}>Reward Currency</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    style={inputStyle}
+                                    value={formData.rewardCurrency}
+                                    onChange={e => onFormChange({ ...formData, rewardCurrency: Number(e.target.value) })}
+                                />
+                            </div>
+                        )}
                     </div>
 
                     <div style={{ marginBottom: '1.5rem' }}>

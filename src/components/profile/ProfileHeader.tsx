@@ -2,6 +2,7 @@ import { User, Shield, Star } from 'lucide-react';
 import { VerificationLevel, type UserProfileDto } from '../../types/user';
 import type { WalletDto } from '../../types/wallet';
 import { formatDate } from './profileStyles';
+import { features } from '../../config/features';
 
 interface ProfileHeaderProps {
     user: UserProfileDto;
@@ -48,10 +49,12 @@ export function ProfileHeader({ user, wallet }: ProfileHeaderProps) {
                             <div style={{ color: '#e0e7ff' }}>Member Since</div>
                             <div>{formatDate(user.createdAt)}</div>
                         </div>
-                        <div>
-                            <div style={{ color: '#e0e7ff' }}>Balance</div>
-                            <div>${wallet?.balance?.toFixed(2) || '0.00'}</div>
-                        </div>
+                        {features.legacyMoney && (
+                            <div>
+                                <div style={{ color: '#e0e7ff' }}>Balance</div>
+                                <div>${wallet?.balance?.toFixed(2) || '0.00'}</div>
+                            </div>
+                        )}
                         <div>
                             <div style={{ color: '#e0e7ff' }}>Account Status</div>
                             <div>{user.accountStatus}</div>

@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, Star, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { UserTaskDto } from '../../types/task';
 import { labelStyle } from './taskStyles';
 
@@ -10,6 +11,9 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, claimingTaskId, onClaim, variant = 'default' }: TaskCardProps) {
+    const { t } = useTranslation();
+    // Task rewards are reputation, not redeemable points (spec 11.6).
+    const rewardLabel = t('tasks.reputationReward', { points: task.rewardPoints });
     const isClaimed = task.status === 'CLAIMED';
     const isCompleted = task.status === 'COMPLETED';
     const isClaiming = claimingTaskId === task.taskId;
@@ -46,7 +50,7 @@ export function TaskCard({ task, claimingTaskId, onClaim, variant = 'default' }:
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: starColor, fontWeight: 600 }}>
                             <Star size={20} fill={starColor} />
-                            <span>+{task.rewardPoints}</span>
+                            <span>{rewardLabel}</span>
                         </div>
                         {isCompleted && (
                             <button
@@ -97,7 +101,7 @@ export function TaskCard({ task, claimingTaskId, onClaim, variant = 'default' }:
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: starColor, fontWeight: 600 }}>
                             <Star size={20} fill={starColor} />
-                            <span>+{task.rewardPoints}</span>
+                            <span>{rewardLabel}</span>
                         </div>
                         {isCompleted ? (
                             <button
@@ -143,7 +147,7 @@ export function TaskCard({ task, claimingTaskId, onClaim, variant = 'default' }:
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: starColor, fontWeight: 600 }}>
                     <Star size={20} fill={starColor} />
-                    <span>+{task.rewardPoints}</span>
+                    <span>{rewardLabel}</span>
                 </div>
                 {isCompleted ? (
                     <button

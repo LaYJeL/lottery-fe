@@ -1,9 +1,15 @@
 import { useKeycloak } from '@react-keycloak/web';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { userService } from '../api/userService';
 import { type UserProfileDto } from '../types/user';
 import { walletService } from '../api/walletService';
 import type { WalletDto } from '../types/wallet';
+import type { ProfileUpdateError } from '../components/profile/ProfileEditModal';
+import { features } from '../config/features';
+import { getApiErrorMessage, hasErrorCode } from '../utils/apiErrorMessage';
+import { buildProfileUpdate, toCountryCode, type ProfileFormData } from '../utils/profile';
+import { requestReauth } from '../utils/reauth';
 import {
     ProfileHeader,
     ProfileStats,
@@ -14,12 +20,14 @@ import {
 
 const ProfilePage = () => {
     const { keycloak } = useKeycloak();
+    const { t } = useTranslation();
 
     const [user, setUser] = useState<UserProfileDto | null>(null);
     const [wallet, setWallet] = useState<WalletDto | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isUpdating, setIsUpdating] = useState(false);
-    const [formData, setFormData] = useState({
+    const [updateError, setUpdateError] = useState<ProfileUpdateError | null>(null);
+    const [formData, setFormData] = useState<ProfileFormData>({
         firstName: '',
         lastName: '',
         middleName: '',
@@ -64,7 +72,8 @@ const ProfilePage = () => {
                         lastName: data.lastName || '',
                         middleName: data.middleName || '',
                         phoneNumber: data.phoneNumber || '',
-                        country: data.country || '',
+                        // Only ISO alpha-2 codes are valid (spec 4.9); legacy names show as unset.
+                        country: toCountryCode(data.country),
                         displayName: data.displayName || '',
                         birthDate: formattedBirthDate
                     });
@@ -74,7 +83,8 @@ const ProfilePage = () => {
     }, [keycloak.authenticated]);
 
     const fetchWallet = useCallback(() => {
-        if (keycloak.authenticated) {
+        // Legacy wallet balance is frozen and hidden unless the legacy flag is on (spec 11.6).
+        if (features.legacyMoney && keycloak.authenticated) {
             walletService.getWalletDetails()
                 .then(data => setWallet(data))
                 .catch(() => { /* Failed to fetch wallet */ });
@@ -89,15 +99,23 @@ const ProfilePage = () => {
     const handleUpdate = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsUpdating(true);
+        setUpdateError(null);
         try {
-            await userService.updateProfile(formData);
+            await userService.updateProfile(buildProfileUpdate(formData, user?.phoneNumber));
             await fetchProfile();
             setIsEditModalOpen(false);
-        } catch {
-            // Failed to update profile
+        } catch (err) {
+            setUpdateError(hasErrorCode(err, 'REAUTH_REQUIRED')
+                ? { reauth: true, message: t('profile.reauthRequired') }
+                : { reauth: false, message: getApiErrorMessage(err, t) });
         } finally {
             setIsUpdating(false);
         }
+    };
+
+    const openEditModal = () => {
+        setUpdateError(null);
+        setIsEditModalOpen(true);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -128,8 +146,8 @@ const ProfilePage = () => {
         try {
             await userService.sendPhoneVerification();
             setVerificationState(prev => ({ ...prev, isSent: true }));
-        } catch {
-            setVerificationState(prev => ({ ...prev, error: 'Failed to send code' }));
+        } catch (err) {
+            setVerificationState(prev => ({ ...prev, error: getApiErrorMessage(err, t) }));
         } finally {
             setVerificationState(prev => ({ ...prev, isLoading: false }));
         }
@@ -141,8 +159,8 @@ const ProfilePage = () => {
             await userService.confirmPhoneVerification(verificationState.code);
             await fetchProfile();
             setVerificationState({ isSent: false, code: '', isLoading: false, error: '' });
-        } catch {
-            setVerificationState(prev => ({ ...prev, error: 'Invalid code' }));
+        } catch (err) {
+            setVerificationState(prev => ({ ...prev, error: getApiErrorMessage(err, t) }));
         } finally {
             setVerificationState(prev => ({ ...prev, isLoading: false }));
         }
@@ -185,7 +203,7 @@ const ProfilePage = () => {
             <ProfileInfoCard
                 user={user}
                 emailResetState={emailResetState}
-                onEditProfile={() => setIsEditModalOpen(true)}
+                onEditProfile={openEditModal}
                 onEmailEditStart={() => setEmailResetState({ isEditing: true, email: user.email, isLoading: false, error: '' })}
                 onEmailEditCancel={() => setEmailResetState(prev => ({ ...prev, isEditing: false }))}
                 onEmailChange={(email) => setEmailResetState(prev => ({ ...prev, email }))}
@@ -198,6 +216,7 @@ const ProfilePage = () => {
                 user={user}
                 formData={formData}
                 isUpdating={isUpdating}
+                updateError={updateError}
                 verificationState={verificationState}
                 onClose={() => setIsEditModalOpen(false)}
                 onSubmit={handleUpdate}
@@ -206,9 +225,10 @@ const ProfilePage = () => {
                 onSendVerification={handleSendVerification}
                 onConfirmVerification={handleConfirmVerification}
                 onVerificationCodeChange={(code) => setVerificationState(prev => ({ ...prev, code }))}
+                onReauth={requestReauth}
             />
 
-            <VerificationStatus user={user} onEditProfile={() => setIsEditModalOpen(true)} />
+            <VerificationStatus user={user} onEditProfile={openEditModal} />
         </div>
     );
 };

@@ -1,5 +1,6 @@
 import type { UserProfileDto } from '../../types/user';
 import { cardStyle, labelStyle } from './profileStyles';
+import { features } from '../../config/features';
 
 interface ProfileStatsProps {
     user: UserProfileDto;
@@ -12,22 +13,28 @@ export function ProfileStats({ user }: ProfileStatsProps) {
             <div style={cardStyle}>
                 <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '1rem' }}>Activity Statistics</h2>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={labelStyle}>Lottery Tickets Purchased</span>
-                        <span style={{ fontWeight: 600 }}>{user.ticketsPurchased}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={labelStyle}>Competition Entries</span>
-                        <span style={{ fontWeight: 600 }}>{user.competitionEntries}</span>
-                    </div>
+                    {features.legacyMoney && (
+                        <>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={labelStyle}>Lottery Tickets Purchased</span>
+                                <span style={{ fontWeight: 600 }}>{user.ticketsPurchased}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span style={labelStyle}>Competition Entries</span>
+                                <span style={{ fontWeight: 600 }}>{user.competitionEntries}</span>
+                            </div>
+                        </>
+                    )}
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={labelStyle}>Tasks Completed</span>
                         <span style={{ fontWeight: 600 }}>{user.tasksCompleted}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={labelStyle}>Total Winnings</span>
-                        <span style={{ fontWeight: 600, color: '#22c55e' }}>${user.totalWinnings?.toFixed(2) || '0.00'}</span>
-                    </div>
+                    {features.legacyMoney && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={labelStyle}>Total Winnings</span>
+                            <span style={{ fontWeight: 600, color: '#22c55e' }}>${user.totalWinnings?.toFixed(2) || '0.00'}</span>
+                        </div>
+                    )}
                 </div>
             </div>
 

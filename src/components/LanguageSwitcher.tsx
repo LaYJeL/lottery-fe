@@ -1,11 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
+/** `floating`: pinned to the top-right corner (pages without a navbar); `inline`: part of the surrounding layout. */
+export type LanguageSwitcherVariant = 'floating' | 'inline';
+
 interface LanguageSwitcherProps {
-    style?: React.CSSProperties;
+    variant?: LanguageSwitcherVariant;
 }
 
-const LanguageSwitcher = ({ style }: LanguageSwitcherProps) => {
+const VARIANT_CLASSES: Record<LanguageSwitcherVariant, string> = {
+    floating: 'absolute top-5 right-5 z-[1000]',
+    inline: 'relative z-10',
+};
+
+const LanguageSwitcher = ({ variant = 'floating' }: LanguageSwitcherProps) => {
     const { i18n } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
 
@@ -21,15 +29,6 @@ const LanguageSwitcher = ({ style }: LanguageSwitcherProps) => {
         if (code === 'ua' || code.startsWith('uk') || code.startsWith('ru')) return '🇺🇦 UA';
         return '🇺🇸 EN';
     };
-
-    const defaultStyle: React.CSSProperties = {
-        position: 'absolute',
-        top: '20px',
-        right: '20px',
-        zIndex: 1000
-    };
-
-    const pickerStyle = { ...defaultStyle, ...style };
 
     const dropdownStyle = {
         position: 'relative' as const,
@@ -78,7 +77,7 @@ const LanguageSwitcher = ({ style }: LanguageSwitcherProps) => {
     };
 
     return (
-        <div style={pickerStyle} className="language-picker">
+        <div className={`language-picker ${VARIANT_CLASSES[variant]}`}>
             <div
                 style={dropdownStyle}
                 className="dropdown"

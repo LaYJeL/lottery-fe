@@ -8,6 +8,17 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // One long-lived vendor chunk keeps the app chunk under Vite's 500 kB warning. Rollup's virtual helper
+        // modules ("\0…") go with it so the vendor chunk never imports back from the app chunk (no chunk cycle).
+        manualChunks(id) {
+          return id.includes('/node_modules/') || id.startsWith('\0') ? 'vendor' : undefined;
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/api': {

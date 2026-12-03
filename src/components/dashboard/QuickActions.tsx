@@ -1,70 +1,58 @@
-import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { ClipboardList, ListChecks, ShoppingBag, Ticket, Trophy } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { features } from '../../config/features';
+import { focusRing } from '../../styles/classes';
+
+interface QuickAction {
+    to: string;
+    labelKey: string;
+    icon: LucideIcon;
+}
+
+const POINTS_ACTIONS: QuickAction[] = [
+    { to: '/offers', labelKey: 'dashboard.quickActions.offers', icon: ShoppingBag },
+    { to: '/offerwall', labelKey: 'dashboard.quickActions.offerwall', icon: ClipboardList },
+    { to: '/tasks', labelKey: 'dashboard.quickActions.tasks', icon: ListChecks },
+];
+
+const LEGACY_ACTIONS: QuickAction[] = [
+    { to: '/lotteries', labelKey: 'dashboard.quickActions.lotteries', icon: Ticket },
+    { to: '/competitions', labelKey: 'dashboard.quickActions.competitions', icon: Trophy },
+    { to: '/tasks', labelKey: 'dashboard.quickActions.tasks', icon: ListChecks },
+];
 
 export function QuickActions() {
-    const navigate = useNavigate();
+    const { t } = useTranslation();
+    const legacy = features.legacyMoney;
+    const actions = legacy ? LEGACY_ACTIONS : POINTS_ACTIONS;
 
     return (
-        <div style={{
-            background: '#646cff',
-            padding: '2rem',
-            borderRadius: '1rem',
-            position: 'relative',
-            overflow: 'hidden'
-        }}>
-            <div style={{ position: 'relative', zIndex: 10 }}>
-                <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', fontWeight: 600 }}>
-                    Ready to get lucky?
+        <section className="relative overflow-hidden rounded-2xl bg-linear-to-br from-indigo-600 to-purple-600 p-6 text-white shadow-xl shadow-indigo-950/40 sm:p-8">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
+            <div className="relative">
+                <h2 className="mb-2 text-xl font-semibold sm:text-2xl">
+                    {t(legacy ? 'dashboard.quickActions.legacyTitle' : 'dashboard.quickActions.title')}
                 </h2>
-                <p style={{
-                    color: 'rgba(255,255,255,0.8)',
-                    marginBottom: '1.5rem',
-                    maxWidth: '600px'
-                }}>
-                    Check out the latest lotteries and competitions or complete tasks to boost your reputation
+                <p className="mb-6 max-w-2xl text-white/80">
+                    {t(legacy ? 'dashboard.quickActions.legacyText' : 'dashboard.quickActions.text')}
                 </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-                    <button
-                        onClick={() => navigate('/lotteries')}
-                        style={{
-                            padding: '0.75rem 1.5rem',
-                            background: 'white',
-                            color: '#646cff',
-                            borderRadius: '0.75rem',
-                            border: 'none',
-                            fontWeight: 600,
-                            cursor: 'pointer'
-                        }}
-                    >
-                        Browse Lotteries
-                    </button>
-                    <button
-                        onClick={() => navigate('/competitions')}
-                        style={{
-                            padding: '0.75rem 1.5rem',
-                            background: 'rgba(255,255,255,0.2)',
-                            color: 'white',
-                            border: '1px solid rgba(255,255,255,0.3)',
-                            borderRadius: '0.75rem',
-                            cursor: 'pointer'
-                        }}
-                    >
-                        View Competitions
-                    </button>
-                    <button
-                        onClick={() => navigate('/tasks')}
-                        style={{
-                            padding: '0.75rem 1.5rem',
-                            background: 'rgba(255,255,255,0.2)',
-                            color: 'white',
-                            border: '1px solid rgba(255,255,255,0.3)',
-                            borderRadius: '0.75rem',
-                            cursor: 'pointer'
-                        }}
-                    >
-                        Complete Tasks
-                    </button>
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    {actions.map(({ to, labelKey, icon: Icon }, index) => (
+                        <Link
+                            key={to}
+                            to={to}
+                            className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition-colors ${focusRing} ${
+                                index === 0 ? 'bg-white text-indigo-700 hover:bg-indigo-50' : 'border border-white/30 bg-white/15 hover:bg-white/25'
+                            }`}
+                        >
+                            <Icon size={18} aria-hidden="true" />
+                            {t(labelKey)}
+                        </Link>
+                    ))}
                 </div>
             </div>
-        </div>
+        </section>
     );
 }
