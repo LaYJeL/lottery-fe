@@ -15,9 +15,6 @@ interface NavItem {
     end?: boolean;
 }
 
-// LanguageSwitcher positions itself absolutely by default; keep it in the flow here.
-const LANGUAGE_SWITCHER_STYLE: React.CSSProperties = { position: 'relative', top: 'auto', right: 'auto', zIndex: 10 };
-
 const linkClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${focusRing} ${
         isActive ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -97,7 +94,7 @@ const Navbar = () => {
                 )}
 
                 <div className={keycloak.authenticated ? 'hidden items-center gap-3 sm:flex' : 'flex items-center gap-3'}>
-                    <LanguageSwitcher style={LANGUAGE_SWITCHER_STYLE} />
+                    <LanguageSwitcher variant="inline" />
                     {authButton}
                 </div>
 
@@ -129,7 +126,7 @@ const Navbar = () => {
                         ))}
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3 sm:hidden">
-                        <LanguageSwitcher style={LANGUAGE_SWITCHER_STYLE} />
+                        <LanguageSwitcher variant="inline" />
                         {authButton}
                     </div>
                 </nav>
