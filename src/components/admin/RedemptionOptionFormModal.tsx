@@ -72,7 +72,7 @@ function OptionForm({ option, onClose, onSaved }: OptionFormProps) {
 
     return (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField
                     name="code" label={t('admin.options.code')} value={values.code} onValueChange={setUpper} error={errorText('code')}
                     disabled={option !== null} hint={option ? t('admin.options.codeImmutable') : null} maxLength={64} autoComplete="off" className="font-mono"
@@ -80,7 +80,7 @@ function OptionForm({ option, onClose, onSaved }: OptionFormProps) {
                 <TextField name="title" label={t('admin.options.titleField')} value={values.title} onValueChange={setText} error={errorText('title')} maxLength={MAX_OPTION_TITLE} />
             </div>
             <TextAreaField name="description" label={t('admin.options.description')} value={values.description} onValueChange={setText} error={errorText('description')} />
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <TextField
                     name="pointsCost" label={t('admin.options.pointsCost')} value={values.pointsCost} onValueChange={setText} error={errorText('pointsCost')}
                     type="number" inputMode="numeric" min={1} step={1} hint={costHint || null}
@@ -98,7 +98,7 @@ function OptionForm({ option, onClose, onSaved }: OptionFormProps) {
                 name="imageUrl" label={t('admin.options.imageUrl')} value={values.imageUrl} onValueChange={setText} error={errorText('imageUrl')}
                 type="url" inputMode="url" maxLength={MAX_IMAGE_URL} placeholder={t('admin.urlPlaceholder')}
             />
-            <div className="grid items-end gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
                 <TextField
                     name="sortOrder" label={t('admin.options.sortOrder')} value={values.sortOrder} onValueChange={setText} error={errorText('sortOrder')}
                     type="number" inputMode="numeric" step={1}

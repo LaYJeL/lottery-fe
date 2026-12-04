@@ -10,7 +10,7 @@ interface SkeletonProps {
 export function SkeletonGrid({ count = 6 }: SkeletonProps) {
     const { t } = useTranslation();
     return (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
             <span className="sr-only">{t('common.loading')}</span>
             {Array.from({ length: count }, (_, i) => (
                 <div key={i} className="rounded-2xl border border-white/10 bg-slate-800/70 p-5" aria-hidden="true">

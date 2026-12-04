@@ -54,13 +54,13 @@ export function PointsDashboard() {
                 <div className="mb-6"><ErrorState message={getApiErrorMessage(profile.error, t)} onRetry={profile.reload} /></div>
             )}
 
-            <div className={`mb-6 grid gap-4 sm:grid-cols-3 ${ui.appear}`}>
+            <div className={`mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3 ${ui.appear}`}>
                 <StatsCard label={t('dashboard.stats.available')} value={balance.data ? fmt.points(balance.data.available) : PLACEHOLDER} icon={Sparkles} color="#22c55e" />
                 <StatsCard label={t('dashboard.stats.pending')} value={balance.data ? fmt.points(balance.data.pending) : PLACEHOLDER} icon={Clock} color="#eab308" />
                 <StatsCard label={t('tasks.reputation')} value={reputationValue} icon={Star} color="#a855f7" />
             </div>
 
-            <div className="mb-6 grid gap-4 lg:grid-cols-3">
+            <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div className={ui.appear}>
                     {balance.data && !options.isLoading ? (
                         <RedemptionProgress available={balance.data.available} options={options.data ?? []} minRedemptionPoints={balance.data.minRedemptionPoints} />

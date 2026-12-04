@@ -38,7 +38,7 @@ export function PointsBalanceCard({ balance }: PointsBalanceCardProps) {
     const fmt = useFormatters();
     return (
         <section className={`${ui.card} flex flex-col gap-4`} aria-label={t('points.title')}>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <BalanceTile label={t('points.available')} value={fmt.points(balance.available)} icon={Sparkles} accent="text-green-400" highlight />
                 <BalanceTile label={t('points.pending')} value={fmt.points(balance.pending)} hint={t('points.pendingHint')} icon={Clock} accent="text-yellow-400" />
                 <BalanceTile label={t('points.reserved')} value={fmt.points(balance.reserved)} icon={Lock} accent="text-indigo-300" />

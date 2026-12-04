@@ -31,7 +31,7 @@ export default function PointsPage() {
                     </Link>
                 )}
             />
-            <div className="mb-6 grid gap-4 lg:grid-cols-3">
+            <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
                 {balance.error ? (
                     <div className="lg:col-span-3">
                         <ErrorState message={getApiErrorMessage(balance.error, t)} onRetry={balance.reload} />
