@@ -31,6 +31,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Vitest blanks CSS modules by default; the global stylesheet is read as text by styles/__tests__/globalCss.test.ts
+    css: { include: [/src\/index\.css/] },
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     coverage: {
       provider: 'v8',
