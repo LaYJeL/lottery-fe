@@ -43,7 +43,12 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
+  }
+
+  /* min-height, not height: the body background is sized to the root element, and a root fixed at one viewport
+     tiled the gradient with a visible seam on every page longer than the screen */
+  html {
+    min-height: 100%;
   }
 
   * {
