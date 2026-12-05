@@ -24,7 +24,7 @@ export function NetworkBaseFields({ values, errorText, setText, setFlag, isEdit 
 
     return (
         <>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField
                     name="code" label={t('admin.networks.code')} value={values.code} onValueChange={setText} error={errorText('code')}
                     disabled={isEdit} maxLength={32} autoComplete="off" className="font-mono"
@@ -43,7 +43,7 @@ export function NetworkBaseFields({ values, errorText, setText, setFlag, isEdit 
                 name="allowedIps" label={t('admin.networks.allowedIps')} value={values.allowedIps} onValueChange={setText}
                 error={errorText('allowedIps')} rows={3} spellCheck={false} className="font-mono"
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField
                     name="payoutCurrency" label={t('admin.networks.payoutCurrency')} value={values.payoutCurrency} onValueChange={setText}
                     error={errorText('payoutCurrency')} maxLength={3} autoComplete="off"
@@ -63,7 +63,7 @@ export function NetworkBaseFields({ values, errorText, setText, setFlag, isEdit 
                     error={errorText('maxPayoutPerConversion')} type="number" inputMode="decimal" min={0} step="0.01"
                 />
             </div>
-            <div className="grid items-end gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
                 <SelectField name="postbackMode" label={t('admin.networks.postbackMode')} value={values.postbackMode} options={modeOptions} onValueChange={setText} />
                 <div className="pb-3"><CheckboxField name="active" label={t('admin.networks.active')} checked={values.active} onCheckedChange={setFlag} /></div>
             </div>

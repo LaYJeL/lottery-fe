@@ -47,7 +47,7 @@ export function GenericConfigFields({ values, errorText, setText, showTokenHint 
     return (
         <fieldset className="flex flex-col gap-4 rounded-xl border border-white/10 p-4">
             <legend className="px-1 text-sm font-semibold text-white">{t('admin.networks.genericConfig')}</legend>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {PARAM_FIELDS.map(field => (
                     <TextField
                         key={field.name} name={field.name} label={t(`admin.networks.${field.name}`)} value={values[field.name]}
@@ -56,7 +56,7 @@ export function GenericConfigFields({ values, errorText, setText, showTokenHint 
                     />
                 ))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {LIST_FIELDS.map(field => (
                     <TextField
                         key={field.name} name={field.name} label={t(`admin.networks.${field.name}`)} value={values[field.name]}
@@ -64,7 +64,7 @@ export function GenericConfigFields({ values, errorText, setText, showTokenHint 
                     />
                 ))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <SelectField
                     name="signatureMode" label={t('admin.networks.signatureMode')} value={values.signatureMode} options={signatureOptions}
                     onValueChange={setText} hint={tokenHint}

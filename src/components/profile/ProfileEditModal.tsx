@@ -63,7 +63,7 @@ export function ProfileEditModal({
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={t('profile.editTitle')} size="lg">
             <form onSubmit={onSubmit} className="flex flex-col gap-4">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {TEXT_FIELDS.map(field => (
                         <div key={field.name}>
                             <label htmlFor={`${idPrefix}-${field.name}`} className={ui.label}>{t(field.labelKey)}</label>
@@ -88,7 +88,7 @@ export function ProfileEditModal({
                     onConfirmVerification={onConfirmVerification}
                     onVerificationCodeChange={onVerificationCodeChange}
                 />
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label htmlFor={`${idPrefix}-birthDate`} className={ui.label}>{t('profile.birthDate')}</label>
                         <input

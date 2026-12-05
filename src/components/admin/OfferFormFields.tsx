@@ -37,7 +37,7 @@ export function OfferFormFields({ form, networks, offer }: OfferFormFieldsProps)
 
     return (
         <>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <SelectField
                     name="networkId" label={t('admin.offers.network')} value={values.networkId} options={networkOptions}
                     onValueChange={setText} error={errorText('networkId')} disabled={isEdit}
@@ -58,7 +58,7 @@ export function OfferFormFields({ form, networks, offer }: OfferFormFieldsProps)
                 name="imageUrl" label={t('admin.offers.imageUrl')} value={values.imageUrl} onValueChange={setText} error={errorText('imageUrl')}
                 type="url" inputMode="url" maxLength={MAX_OFFER_IMAGE_URL} placeholder={t('admin.urlPlaceholder')}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField
                     name="payout" label={t('admin.offers.payout')} value={values.payout} onValueChange={setText} error={errorText('payout')}
                     type="number" inputMode="decimal" min={0} step="0.0001" hint={currency ? t('admin.offers.payoutCurrency', { currency }) : null}
@@ -77,7 +77,7 @@ export function OfferFormFields({ form, networks, offer }: OfferFormFieldsProps)
                     onValueChange={setText} error={errorText('maxConversionsPerUser')} type="number" inputMode="numeric" min={1} step={1}
                 />
             </div>
-            <div className="grid items-end gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                     <TextField
                         name="countryCodes" label={t('admin.offers.countryCodes')} value={values.countryCodes} onValueChange={setCountries}

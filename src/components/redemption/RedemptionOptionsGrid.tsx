@@ -11,7 +11,7 @@ interface RedemptionOptionsGridProps {
 
 export function RedemptionOptionsGrid({ options, available, eligibility, onRedeem }: RedemptionOptionsGridProps) {
     return (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {options.map(option => (
                 <li key={option.id} className="motion-safe:animate-slide-up">
                     <RedemptionOptionCard

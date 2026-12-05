@@ -21,66 +21,75 @@
   }
 }
 
-:root {
-  --color-bg-dark: #120d26;
-  --color-bg-light: #1f1b3d;
-  --color-primary: #00f0ff;
-  --color-accent: #ffd700;
-  --color-text-main: #ffffff;
-  --color-text-muted: #a0a0c0;
-  --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  --shadow-neon: 0 0 10px rgba(0, 240, 255, 0.5);
-  --shadow-gold: 0 0 10px rgba(255, 215, 0, 0.5);
-}
+/* Global defaults live in the base layer: Tailwind v4 puts utilities in `@layer utilities`, and an unlayered rule
+   would beat every utility regardless of specificity (e.g. `a { color: inherit }` over `text-indigo-700`). */
+@layer base {
+  :root {
+    --color-bg-dark: #120d26;
+    --color-bg-light: #1f1b3d;
+    --color-primary: #00f0ff;
+    --color-accent: #ffd700;
+    --color-text-main: #ffffff;
+    --color-text-muted: #a0a0c0;
+    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --shadow-neon: 0 0 10px rgba(0, 240, 255, 0.5);
+    --shadow-gold: 0 0 10px rgba(255, 215, 0, 0.5);
+  }
 
-/* Strict Reset */
-html,
-body,
-#root {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-}
+  /* Strict Reset */
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
 
-* {
-  box-sizing: border-box;
-}
+  /* min-height, not height: the body background is sized to the root element, and a root fixed at one viewport
+     tiled the gradient with a visible seam on every page longer than the screen */
+  html {
+    min-height: 100%;
+  }
 
-body {
-  font-family: var(--font-main);
-  background: radial-gradient(circle at top, #2a1b4e, var(--color-bg-dark));
-  color: var(--color-text-main);
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-}
+  * {
+    box-sizing: border-box;
+  }
 
-a {
-  text-decoration: none;
-  color: inherit;
-  transition: 0.3s;
-}
+  body {
+    font-family: var(--font-main);
+    background: radial-gradient(circle at top, #2a1b4e, var(--color-bg-dark));
+    color: var(--color-text-main);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
 
-button {
-  cursor: pointer;
-  border: none;
-  font-family: inherit;
-}
+  a {
+    text-decoration: none;
+    color: inherit;
+    transition: 0.3s;
+  }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 8px;
-}
+  button {
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--color-bg-dark);
-}
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-bg-light);
-  border-radius: 4px;
-}
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-dark);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-bg-light);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+  }
 }

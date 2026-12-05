@@ -9,7 +9,7 @@ interface OfferListProps {
 
 export function OfferList({ offers, pendingOfferId, onStart }: OfferListProps) {
     return (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {offers.map((offer, index) => (
                 <li key={offer.id} className={index < 9 ? 'motion-safe:animate-slide-up' : undefined}>
                     <OfferCard offer={offer} isPending={pendingOfferId === offer.id} onStart={onStart} />

@@ -118,7 +118,7 @@ const Navbar = () => {
                     aria-label={t('nav.main')}
                     className="border-t border-white/10 px-4 pb-4 pt-2 xl:hidden motion-safe:animate-fade-in"
                 >
-                    <div className="grid gap-1 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                         {items.map(item => (
                             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} onClick={closeMenu}>
                                 {t(item.labelKey)}
