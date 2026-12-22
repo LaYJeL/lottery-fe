@@ -4,11 +4,11 @@ import i18n from '../i18n';
 // Real translations in tests (spec 12.4); always English regardless of jsdom's navigator.
 void i18n.changeLanguage('en');
 
-// Mock window.matchMedia
+// Mock window.matchMedia. Tests run with reduced motion, so counted numbers show their final value at once.
 Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) => ({
-        matches: false,
+        matches: query.includes('prefers-reduced-motion: reduce'),
         media: query,
         onchange: null,
         addListener: () => {},

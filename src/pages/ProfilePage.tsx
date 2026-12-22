@@ -10,6 +10,10 @@ import { features } from '../config/features';
 import { getApiErrorMessage, hasErrorCode } from '../utils/apiErrorMessage';
 import { buildProfileUpdate, toCountryCode, type ProfileFormData } from '../utils/profile';
 import { requestReauth } from '../utils/reauth';
+import { PageHeader } from '../components/common/PageHeader';
+import { SkeletonRows } from '../components/common/Skeletons';
+import { ErrorState } from '../components/common/StateMessages';
+import { ui } from '../styles/classes';
 import {
     ProfileHeader,
     ProfileStats,
@@ -23,6 +27,7 @@ const ProfilePage = () => {
     const { t } = useTranslation();
 
     const [user, setUser] = useState<UserProfileDto | null>(null);
+    const [loadError, setLoadError] = useState<unknown>(null);
     const [wallet, setWallet] = useState<WalletDto | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isUpdating, setIsUpdating] = useState(false);
@@ -54,6 +59,7 @@ const ProfilePage = () => {
             userService.getProfile()
                 .then(data => {
                     setUser(data);
+                    setLoadError(null);
 
                     let formattedBirthDate = '';
                     if (data.birthDate) {
@@ -78,7 +84,7 @@ const ProfilePage = () => {
                         birthDate: formattedBirthDate
                     });
                 })
-                .catch(() => { /* Failed to fetch profile */ });
+                .catch(setLoadError);
         }
     }, [keycloak.authenticated]);
 
@@ -172,63 +178,56 @@ const ProfilePage = () => {
             await userService.updateEmail(emailResetState.email);
             await fetchProfile();
             setEmailResetState({ isEditing: false, email: '', isLoading: false, error: '' });
-        } catch {
-            setEmailResetState(prev => ({ ...prev, error: 'Failed to update email' }));
+        } catch (err) {
+            setEmailResetState(prev => ({ ...prev, error: getApiErrorMessage(err, t) }));
         } finally {
             setEmailResetState(prev => ({ ...prev, isLoading: false }));
         }
     };
 
-    const containerStyle = {
-        padding: '2rem 2rem 6rem 2rem',
-        maxWidth: '1000px',
-        margin: '0 auto',
-        color: 'white',
-        fontFamily: 'Inter, sans-serif'
-    };
-
-    if (!user) return <div style={{ ...containerStyle, textAlign: 'center' }}>Loading profile...</div>;
+    if (!user) {
+        return (
+            <div className={ui.page}>
+                <PageHeader title={t('nav.profile')} subtitle={t('profile.subtitle')} />
+                {loadError != null ? <ErrorState message={getApiErrorMessage(loadError, t)} onRetry={fetchProfile} /> : <div className={ui.card}><SkeletonRows /></div>}
+            </div>
+        );
+    }
 
     return (
-        <div style={containerStyle}>
-            <div style={{ marginBottom: '2rem' }}>
-                <h1 style={{ fontSize: '1.875rem', marginBottom: '0.5rem', fontWeight: 600 }}>Profile</h1>
-                <p style={{ color: '#94a3b8' }}>Manage your account settings and preferences</p>
+        <div className={ui.page}>
+            <PageHeader title={t('nav.profile')} subtitle={t('profile.subtitle')} />
+            <div className="flex flex-col gap-4">
+                <ProfileHeader user={user} wallet={wallet} />
+                <ProfileStats user={user} />
+                <ProfileInfoCard
+                    user={user}
+                    emailResetState={emailResetState}
+                    onEditProfile={openEditModal}
+                    onEmailEditStart={() => setEmailResetState({ isEditing: true, email: user.email, isLoading: false, error: '' })}
+                    onEmailEditCancel={() => setEmailResetState(prev => ({ ...prev, isEditing: false }))}
+                    onEmailChange={(email) => setEmailResetState(prev => ({ ...prev, email }))}
+                    onEmailSave={handleUpdateEmail}
+                    onToggleNotifications={handleToggleNotifications}
+                />
+                <ProfileEditModal
+                    isOpen={isEditModalOpen}
+                    user={user}
+                    formData={formData}
+                    isUpdating={isUpdating}
+                    updateError={updateError}
+                    verificationState={verificationState}
+                    onClose={() => setIsEditModalOpen(false)}
+                    onSubmit={handleUpdate}
+                    onInputChange={handleInputChange}
+                    onSelectChange={handleSelectChange}
+                    onSendVerification={handleSendVerification}
+                    onConfirmVerification={handleConfirmVerification}
+                    onVerificationCodeChange={(code) => setVerificationState(prev => ({ ...prev, code }))}
+                    onReauth={requestReauth}
+                />
+                <VerificationStatus user={user} onEditProfile={openEditModal} />
             </div>
-
-            <ProfileHeader user={user} wallet={wallet} />
-
-            <ProfileStats user={user} />
-
-            <ProfileInfoCard
-                user={user}
-                emailResetState={emailResetState}
-                onEditProfile={openEditModal}
-                onEmailEditStart={() => setEmailResetState({ isEditing: true, email: user.email, isLoading: false, error: '' })}
-                onEmailEditCancel={() => setEmailResetState(prev => ({ ...prev, isEditing: false }))}
-                onEmailChange={(email) => setEmailResetState(prev => ({ ...prev, email }))}
-                onEmailSave={handleUpdateEmail}
-                onToggleNotifications={handleToggleNotifications}
-            />
-
-            <ProfileEditModal
-                isOpen={isEditModalOpen}
-                user={user}
-                formData={formData}
-                isUpdating={isUpdating}
-                updateError={updateError}
-                verificationState={verificationState}
-                onClose={() => setIsEditModalOpen(false)}
-                onSubmit={handleUpdate}
-                onInputChange={handleInputChange}
-                onSelectChange={handleSelectChange}
-                onSendVerification={handleSendVerification}
-                onConfirmVerification={handleConfirmVerification}
-                onVerificationCodeChange={(code) => setVerificationState(prev => ({ ...prev, code }))}
-                onReauth={requestReauth}
-            />
-
-            <VerificationStatus user={user} onEditProfile={openEditModal} />
         </div>
     );
 };

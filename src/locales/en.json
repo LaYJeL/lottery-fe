@@ -1,6 +1,6 @@
 {
     "welcome": {
-        "title": "Welcome to LuckyPlay",
+        "title": "Points for surveys, gift cards for points",
         "subtitle": "Complete surveys, partner offers and tasks to earn points, then exchange them for gift cards.",
         "cta": "Get Started",
         "features": {
@@ -52,7 +52,8 @@
         "wallet": "Wallet",
         "brand": "LuckyPlay",
         "menu": "Menu",
-        "main": "Main navigation"
+        "main": "Main navigation",
+        "language": "Language"
     },
     "common": {
         "loading": "Loading...",
@@ -456,7 +457,54 @@
     },
     "tasks": {
         "reputation": "Reputation",
-        "reputationReward": "+{{points}} rep"
+        "reputationReward": "+{{points}} rep",
+        "title": "Tasks & Rewards",
+        "subtitle": "Complete tasks to earn reputation points",
+        "adminTitle": "Manage Tasks (Admin)",
+        "adminSubtitle": "Create and edit task definitions",
+        "adminMode": "Admin Mode",
+        "exitAdmin": "Exit Admin",
+        "daily": {
+            "title": "Daily Tasks",
+            "subtitle": "Resets daily at 00:00 UTC"
+        },
+        "weekly": {
+            "title": "Weekly Challenges",
+            "subtitle": "Resets weekly"
+        },
+        "oneTime": {
+            "title": "One-Time Tasks",
+            "subtitle": "Complete once"
+        },
+        "special": {
+            "title": "Special Rewards"
+        },
+        "achievements": "Achievements",
+        "achievementsUnlocked": "Unlocked: {{unlocked}} of {{total}}",
+        "claim": "Claim",
+        "claimed": "Claimed",
+        "inProgress": "In progress",
+        "progressLabel": "Progress: {{title}}",
+        "claimSuccess": "Reward claimed",
+        "empty": "No tasks right now",
+        "currentLevel": "Current level",
+        "member": "Member",
+        "levelHint": "Keep completing tasks to level up!",
+        "benefits": {
+            "title": "Reputation Benefits",
+            "support": {
+                "title": "Priority Support",
+                "text": "Get faster response times for your queries"
+            },
+            "rewards": {
+                "title": "Exclusive Rewards",
+                "text": "Access special competitions and bonuses"
+            },
+            "limits": {
+                "title": "Higher Limits",
+                "text": "Increased deposit and withdrawal limits"
+            }
+        }
     },
     "profile": {
         "reauthRequired": "Please sign in again to change your phone number.",
@@ -474,7 +522,53 @@
         "verifyPhone": "Verify",
         "verificationCode": "Verification code",
         "phonePlaceholder": "+380...",
-        "codePlaceholder": "123456"
+        "codePlaceholder": "123456",
+        "subtitle": "Manage your account settings and preferences",
+        "infoTitle": "Account Information",
+        "fullName": "Full name",
+        "email": "Email",
+        "edit": "Edit",
+        "editEmail": "Edit email",
+        "notifications": "Email notifications",
+        "notificationsText": "Receive updates via email",
+        "memberSince": "Member since",
+        "accountStatus": "Account status",
+        "accountStatuses": {
+            "ACTIVE": "Active",
+            "BLOCKED": "Blocked"
+        },
+        "balance": "Balance",
+        "tasksCompleted": "Tasks completed",
+        "legacy": {
+            "activity": "Activity statistics",
+            "tickets": "Lottery tickets purchased",
+            "entries": "Competition entries",
+            "winnings": "Total winnings",
+            "level": "Account Level",
+            "toNext": "{{points}} more points needed"
+        },
+        "verification": {
+            "title": "Verification Status",
+            "verified": "Verified",
+            "complete": "Complete",
+            "update": "Update",
+            "emailDone": "Your email has been confirmed",
+            "emailOpen": "Email not verified",
+            "personal": "Personal information",
+            "personalDone": "Personal info complete",
+            "personalOpen": "Please complete the following:",
+            "identity": "Identity verification",
+            "identityDone": "Identity verified",
+            "missing": {
+                "firstName": "Add your first name",
+                "lastName": "Add your last name",
+                "country": "Add your country",
+                "phone": "Add your phone number",
+                "phoneConfirmation": "Verify your phone number",
+                "email": "Add your email",
+                "paymentMethod": "Add a payment method"
+            }
+        }
     },
     "dashboard": {
         "welcome": "Welcome back, {{name}}!",

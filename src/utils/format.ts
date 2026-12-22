@@ -33,6 +33,16 @@ export function formatDateTime(iso: string, lang?: string): string {
     return new Intl.DateTimeFormat(toIntlLocale(lang), { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
+/** Calendar date, e.g. `May 1, 1990`; a date without a time (`1990-05-01`) is not shifted by the time zone. */
+export function formatDate(iso: string, lang?: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return iso;
+    }
+    const timeZone = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? 'UTC' : undefined;
+    return new Intl.DateTimeFormat(toIntlLocale(lang), { dateStyle: 'long', timeZone }).format(date);
+}
+
 /** Face value in its own currency, e.g. `₴500.00`; unknown currency codes fall back to `500 XYZ`. */
 export function formatMoney(value: number, currency: string, lang?: string): string {
     try {

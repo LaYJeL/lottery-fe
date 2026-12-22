@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Info, ClipboardList } from 'lucide-react';
+import { ClipboardList } from 'lucide-react';
 import { offerwallService } from '../api/offerwallService';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { OfferwallFrame } from '../components/offerwall/OfferwallFrame';
 import { BonusNote } from '../components/gamification/BonusNote';
+import { Note } from '../components/common/Note';
 import { PageHeader } from '../components/common/PageHeader';
 import { SkeletonBlock } from '../components/common/Skeletons';
 import { EmptyState, ErrorState } from '../components/common/StateMessages';
@@ -36,13 +37,10 @@ export default function OfferwallPage() {
     return (
         <div className={ui.page}>
             <PageHeader title={t('offerwall.title')} subtitle={t('offerwall.subtitle')} />
-            <div className="mb-4 flex items-start gap-2 rounded-xl border border-indigo-400/20 bg-indigo-500/10 p-3 text-sm text-indigo-100">
-                <Info size={18} className="mt-0.5 shrink-0 text-indigo-300" aria-hidden="true" />
-                <div>
-                    <p>{t('offerwall.pendingInfo')}</p>
-                    <p className="text-indigo-200/80">{t('points.noCashValue')}</p>
-                </div>
-            </div>
+            <Note>
+                <p>{t('offerwall.pendingInfo')}</p>
+                <p className="text-slate-400">{t('points.noCashValue')}</p>
+            </Note>
             <BonusNote />
             {renderContent()}
         </div>

@@ -31,17 +31,17 @@ export default function PointsPage() {
                     </Link>
                 )}
             />
-            <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
                 {balance.error ? (
                     <div className="lg:col-span-3">
                         <ErrorState message={getApiErrorMessage(balance.error, t)} onRetry={balance.reload} />
                     </div>
                 ) : balance.data ? (
                     <>
-                        <div className={`lg:col-span-2 ${ui.appear}`}>
+                        <div className="lg:col-span-2">
                             <PointsBalanceCard balance={balance.data} />
                         </div>
-                        <div className={ui.appear}>
+                        <div className={ui.card}>
                             {options.isLoading ? <SkeletonRows count={1} /> : (
                                 <RedemptionProgress
                                     available={balance.data.available}

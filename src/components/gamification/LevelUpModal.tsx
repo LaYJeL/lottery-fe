@@ -1,15 +1,22 @@
 import { useTranslation } from 'react-i18next';
-import type { GamificationSummaryDto } from '../../types/gamification';
+import type { GamificationSummaryDto, UserLevel } from '../../types/gamification';
 import { useFormatters } from '../../hooks/useFormatters';
 import { useLevelUp } from '../../hooks/useLevelUp';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
+import { Burst } from '../common/Burst';
 import { LevelMedal } from './LevelMedal';
 
 interface LevelUpModalProps {
     userId: string;
     summary: GamificationSummaryDto;
 }
+
+const SPARKS: Record<UserLevel, string> = {
+    BRONZE: 'text-bronze-light [--reach:86px]',
+    SILVER: 'text-silver-light [--reach:86px]',
+    GOLD: 'text-gold-light [--reach:86px]',
+};
 
 /** Celebrates a newly reached level once; renders nothing otherwise. */
 export function LevelUpModal({ userId, summary }: LevelUpModalProps) {
@@ -24,7 +31,8 @@ export function LevelUpModal({ userId, summary }: LevelUpModalProps) {
                 <div className="relative flex h-40 w-40 items-center justify-center">
                     <span className="absolute inset-4 rounded-full border-2 border-gold/60 opacity-0 motion-safe:animate-ring" aria-hidden="true" />
                     <span className="absolute inset-4 rounded-full border-2 border-gold/40 opacity-0 motion-safe:animate-ring-late" aria-hidden="true" />
-                    <LevelMedal level={reached} className="relative h-28 w-28 motion-safe:animate-medal-in" />
+                    <LevelMedal level={reached} className="relative h-28 w-28" isAnimated />
+                    <Burst className={SPARKS[reached]} />
                 </div>
                 <p className="text-slate-300">
                     {summary.totalBonusRate > 0

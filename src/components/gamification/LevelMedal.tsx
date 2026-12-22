@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { UserLevel } from '../../types/gamification';
 import { levelRank } from '../../utils/gamification';
+import { chevronPath, HEXAGON_PATH } from '../brand/hexagon';
 
 interface LevelMedalProps {
     level: UserLevel;
@@ -8,6 +9,8 @@ interface LevelMedalProps {
     className: string;
     /** Not reached yet: an empty outline instead of metal. */
     isLocked?: boolean;
+    /** Lands with a light passing over the metal; for the level the user has now. */
+    isAnimated?: boolean;
 }
 
 interface Metal {
@@ -26,11 +29,12 @@ const METALS: Record<UserLevel, Metal> = {
 const CHEVRONS = [[22], [18, 26], [14, 22, 30]];
 
 /** Medal of a level. Decorative: the level name must be next to it as text. */
-export function LevelMedal({ level, className, isLocked = false }: LevelMedalProps) {
+export function LevelMedal({ level, className, isLocked = false, isAnimated = false }: LevelMedalProps) {
     const gradientId = useId();
+    const clipId = useId();
     const metal = METALS[level];
     return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+        <svg viewBox="0 0 48 48" className={`${className} ${isAnimated ? 'motion-safe:animate-medal-in' : ''}`} aria-hidden="true">
             {!isLocked && (
                 <defs>
                     <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
@@ -38,18 +42,24 @@ export function LevelMedal({ level, className, isLocked = false }: LevelMedalPro
                         <stop offset="0.55" className={metal.base} />
                         <stop offset="1" className={metal.light} />
                     </linearGradient>
+                    <clipPath id={clipId}><path d={HEXAGON_PATH} /></clipPath>
                 </defs>
             )}
             <path
-                d="M24 2 43 13v22L24 46 5 35V13Z"
+                d={HEXAGON_PATH}
                 strokeWidth="2"
                 strokeLinejoin="round"
                 fill={isLocked ? undefined : `url(#${gradientId})`}
                 className={isLocked ? 'fill-slate-800 stroke-slate-600' : metal.dark}
             />
             <g fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" className={isLocked ? 'stroke-slate-600' : metal.dark}>
-                {CHEVRONS[levelRank(level)].map(top => <path key={top} d={`m16 ${top + 6} 8-6 8 6`} />)}
+                {CHEVRONS[levelRank(level)].map(top => <path key={top} d={chevronPath(top)} />)}
             </g>
+            {isAnimated && !isLocked && (
+                <g clipPath={`url(#${clipId})`} className="motion-reduce:hidden">
+                    <rect y="-4" width="12" height="56" className="fill-white/60 motion-safe:animate-glint" />
+                </g>
+            )}
         </svg>
     );
 }

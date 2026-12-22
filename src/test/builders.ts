@@ -4,6 +4,7 @@ import type { GamificationSummaryDto, LevelDto, OnboardingStepsDto, StreakDto } 
 import type { OfferDto } from '../types/offers';
 import type { ConversionDto, LedgerEntryDto, PointsBalanceDto } from '../types/points';
 import type { RedemptionDto, RedemptionEligibilityDto, RedemptionOptionDto } from '../types/redemption';
+import type { UserTaskDto } from '../types/task';
 import type { UserProfileDto } from '../types/user';
 import type {
     AdminConversionDto, AdminNetworkDto, AdminOfferDto, AdminRedemptionDto, AdminRedemptionOptionDto, AdminUserStats,
@@ -172,6 +173,21 @@ export const aUserProfile = (overrides: Partial<UserProfileDto> = {}): UserProfi
     levelProgress: 20,
     emailNotifications: true,
     createdAt: '2026-10-01T10:00:00Z',
+    ...overrides,
+});
+
+export const aTask = (overrides: Partial<UserTaskDto> = {}): UserTaskDto => ({
+    taskId: nextId('task'),
+    title: 'Sign in',
+    description: 'Open the app today.',
+    category: 'DAILY',
+    actionType: 'LOGIN',
+    targetCount: 1,
+    rewardPoints: 10,
+    rewardCurrency: 0,
+    currentCount: 1,
+    status: 'IN_PROGRESS',
+    progressPercentage: 100,
     ...overrides,
 });
 

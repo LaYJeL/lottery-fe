@@ -1,7 +1,9 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gift, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Gift } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { HexTile } from '../brand/HexTile';
+import { HoneycombField } from '../brand/HoneycombField';
 import type { OfferDto } from '../../types/offers';
 import { useFormatters } from '../../hooks/useFormatters';
 import { isHttpsUrl } from '../../utils/safeUrl';
@@ -19,25 +21,35 @@ export const OfferCard = memo(function OfferCard({ offer, isPending, onStart }: 
     const imageUrl = offer.imageUrl && isHttpsUrl(offer.imageUrl) ? offer.imageUrl : null;
 
     return (
-        <article className={`${ui.card} ${ui.cardInteractive} flex flex-col overflow-hidden p-0 sm:p-0`}>
-            <div className="relative aspect-video w-full overflow-hidden bg-linear-to-br from-indigo-600/40 to-purple-600/40">
+        <article className={`${ui.surface} ${ui.cardInteractive} flex h-full flex-col overflow-hidden`}>
+            <div className="relative aspect-[16/7] w-full overflow-hidden bg-[#241a52]">
                 {imageUrl ? (
-                    <img src={imageUrl} alt={offer.title} loading="lazy" className="h-full w-full object-cover" />
+                    <img
+                        src={imageUrl}
+                        alt={offer.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out-expo motion-safe:group-hover:scale-105"
+                    />
                 ) : (
-                    <div className="flex h-full items-center justify-center text-indigo-200" aria-hidden="true">
-                        <Gift size={40} />
-                    </div>
+                    <>
+                        <HoneycombField className="h-full w-full" />
+                        <span className="absolute inset-0 flex items-center justify-center">
+                            <HexTile className="h-14 w-14"><Gift size={26} /></HexTile>
+                        </span>
+                    </>
                 )}
-                <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-3 py-1 text-sm font-semibold text-green-300 backdrop-blur">
-                    <Sparkles size={14} aria-hidden="true" />
-                    {t('offers.reward', { points: fmt.points(offer.rewardPoints) })}
-                </span>
             </div>
-            <div className="flex flex-1 flex-col gap-3 p-5">
+            <div className="flex flex-1 flex-col gap-2 p-5">
                 <h2 className="text-lg font-semibold leading-snug text-white">{offer.title}</h2>
                 {offer.description && <p className="line-clamp-3 text-sm text-slate-400">{offer.description}</p>}
-                <div className="mt-auto pt-2">
-                    <Button fullWidth isLoading={isPending} disabled={isPending} onClick={() => onStart(offer.id)}>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
+                    <p className="text-xl font-semibold tabular-nums text-green-300">{t('offers.reward', { points: fmt.points(offer.rewardPoints) })}</p>
+                    <Button
+                        isLoading={isPending}
+                        disabled={isPending}
+                        onClick={() => onStart(offer.id)}
+                        rightIcon={<ArrowUpRight size={18} className="transition-transform duration-300 ease-out-expo motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />}
+                    >
                         {isPending ? t('offers.opening') : t('offers.start')}
                     </Button>
                 </div>

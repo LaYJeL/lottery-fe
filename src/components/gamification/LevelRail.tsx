@@ -27,7 +27,7 @@ export function LevelRail({ level, tiers }: LevelRailProps) {
                 return (
                     <Fragment key={tier.level}>
                         {index > 0 && (
-                            <div className="mt-5 min-w-0 flex-1">
+                            <div className="mt-[21px] min-w-0 flex-1">
                                 <ProgressBar
                                     value={railFill(level, tiers[index - 1].level)}
                                     max={100}
@@ -37,11 +37,12 @@ export function LevelRail({ level, tiers }: LevelRailProps) {
                                 />
                             </div>
                         )}
-                        <div className="flex w-16 shrink-0 sm:w-20 flex-col items-center text-center" aria-current={isCurrent ? 'step' : undefined}>
+                        <div className="flex w-16 shrink-0 flex-col sm:w-20 items-center text-center" aria-current={isCurrent ? 'step' : undefined}>
                             <LevelMedal
                                 level={tier.level}
                                 isLocked={!isReached}
-                                className={`h-11 w-11 ${isCurrent ? 'motion-safe:animate-medal-in' : ''}`}
+                                isAnimated={isCurrent}
+                                className="h-12 w-12"
                             />
                             <span className={`mt-1.5 text-sm ${isReached ? 'font-semibold text-white' : 'text-slate-300'}`}>{name}</span>
                             <span className="text-xs tabular-nums text-slate-400">{t('gamification.level.threshold', { points: fmt.points(tier.minPoints) })}</span>

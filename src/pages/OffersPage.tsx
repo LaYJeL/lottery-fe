@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Info } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { offerService } from '../api/offerService';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { useOfferClick } from '../hooks/useOfferClick';
 import { useToast } from '../hooks/useToast';
 import { OfferList } from '../components/offers/OfferList';
 import { BonusNote } from '../components/gamification/BonusNote';
+import { Note } from '../components/common/Note';
 import { PageHeader } from '../components/common/PageHeader';
 import { Pagination } from '../components/common/Pagination';
 import { SkeletonGrid } from '../components/common/Skeletons';
@@ -41,10 +42,7 @@ export default function OffersPage() {
         <div className={ui.page}>
             <ToastContainer toasts={toast.toasts} onRemove={toast.removeToast} />
             <PageHeader title={t('offers.title')} subtitle={t('offers.subtitle')} />
-            <p className="mb-6 flex items-start gap-2 rounded-xl border border-indigo-400/20 bg-indigo-500/10 p-3 text-sm text-indigo-100">
-                <Info size={18} className="mt-0.5 shrink-0 text-indigo-300" aria-hidden="true" />
-                <span>{t('offers.pendingInfo')} {t('points.noCashValue')}</span>
-            </p>
+            <Note>{t('offers.pendingInfo')} {t('points.noCashValue')}</Note>
             <BonusNote />
             {renderContent()}
             <Modal isOpen={blockedUrl !== null} onClose={clearBlockedUrl} title={t('offers.openLink')} size="sm">

@@ -82,7 +82,7 @@ function ConfirmContent({ option, available, isSubmitting, onSubmittingChange, o
         <div className="flex flex-col gap-4">
             <p className="text-slate-200">{t('redemption.confirmText', { title: option.title, points })}</p>
             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="text-2xl font-bold tabular-nums text-indigo-200">{t('redemption.cost', { points })}</p>
+                <p className="text-2xl font-semibold tabular-nums text-white">{t('redemption.cost', { points })}</p>
                 <p className="text-sm text-slate-400">{t('redemption.faceValue', { value: fmt.money(option.faceValue, option.faceCurrency) })}</p>
                 <p className="mt-3 border-t border-white/10 pt-3 text-sm font-medium text-slate-200">
                     {t('redemption.remaining', { points: fmt.points(Math.max(available - option.pointsCost, 0)) })}

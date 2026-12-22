@@ -21,4 +21,11 @@ i18n
         }
     });
 
+/** Screen readers and hyphenation follow the page language; `ua` is this app's own code for Ukrainian (`uk`). */
+const setPageLanguage = (language: string) => {
+    document.documentElement.lang = language === 'ua' ? 'uk' : language;
+};
+setPageLanguage(i18n.language);
+i18n.on('languageChanged', setPageLanguage);
+
 export default i18n;

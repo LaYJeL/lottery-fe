@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Gift, PartyPopper } from 'lucide-react';
 import type { RedemptionOptionDto } from '../../types/redemption';
 import { useFormatters } from '../../hooks/useFormatters';
-import { ProgressBar } from '../common/ProgressBar';
+import { rewardGoal } from '../../utils/nextReward';
+import { HoneycombCard } from '../brand/HoneycombCard';
 import { ui } from '../../styles/classes';
 
 interface RedemptionProgressProps {
@@ -13,55 +13,30 @@ interface RedemptionProgressProps {
     minRedemptionPoints: number;
 }
 
-interface Target {
-    title: string;
-    points: number;
-}
-
-/** Progress from the available balance to the next reward the user cannot afford yet. */
+/** The next reward the user cannot afford yet, as a gift card that fills up with the available points. */
 export function RedemptionProgress({ available, options, minRedemptionPoints }: RedemptionProgressProps) {
     const { t } = useTranslation();
     const fmt = useFormatters();
-
-    const { target, canRedeemNow } = useMemo(() => {
-        const sorted = [...options].sort((a, b) => a.pointsCost - b.pointsCost);
-        const next = sorted.find(option => option.pointsCost > available);
-        const affordable = sorted.length > 0 ? sorted[0].pointsCost <= available : available >= minRedemptionPoints;
-        const goal: Target | null = next
-            ? { title: next.title, points: next.pointsCost }
-            : sorted.length === 0 && available < minRedemptionPoints
-                ? { title: t('points.minRedemption'), points: minRedemptionPoints }
-                : null;
-        return { target: goal, canRedeemNow: affordable };
-    }, [options, available, minRedemptionPoints, t]);
+    const { next, canRedeemNow } = useMemo(
+        () => rewardGoal(options, available, minRedemptionPoints),
+        [options, available, minRedemptionPoints],
+    );
 
     return (
-        <section className={`${ui.card} flex flex-col gap-4`} aria-label={t('points.progressLabel')}>
-            <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600/20 text-purple-300" aria-hidden="true">
-                    {target ? <Gift size={20} /> : <PartyPopper size={20} />}
-                </span>
-                <div className="min-w-0">
-                    <p className="text-sm text-slate-400">{t('points.nextReward')}</p>
-                    <p className="truncate font-semibold text-white">{target ? target.title : t('points.readyToRedeem')}</p>
-                </div>
-            </div>
-            {target && (
-                <div>
-                    <ProgressBar value={available} max={target.points} label={t('points.progressLabel')} />
-                    <div className="mt-2 flex justify-between gap-2 text-sm">
-                        <span className="tabular-nums text-slate-300">
-                            {t('points.progress', { current: fmt.points(Math.min(available, target.points)), target: fmt.points(target.points) })}
-                        </span>
-                        <span className="text-slate-400">{t('points.toGo', { points: fmt.points(target.points - available) })}</span>
+        <section className="flex flex-col gap-4" aria-label={t('points.progressLabel')}>
+            <HoneycombCard progress={next ? available / next.points : 1} />
+            <div>
+                <p className="text-sm text-slate-300">{t('points.nextReward')}</p>
+                <p className="truncate font-semibold text-white">{next ? next.title ?? t('points.minRedemption') : t('points.readyToRedeem')}</p>
+                {next && (
+                    <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-sm tabular-nums text-slate-300">
+                        <progress className="sr-only" value={Math.max(available, 0)} max={next.points} aria-label={t('points.progressLabel')} />
+                        <span>{t('points.progress', { current: fmt.points(Math.min(available, next.points)), target: fmt.points(next.points) })}</span>
+                        <span>{t('points.toGo', { points: fmt.points(next.points - available) })}</span>
                     </div>
-                </div>
-            )}
-            {canRedeemNow && (
-                <Link to="/redeem" className={ui.primaryLink}>
-                    {t('points.redeemCta')}
-                </Link>
-            )}
+                )}
+            </div>
+            {canRedeemNow && <Link to="/redeem" className={ui.primaryLink}>{t('points.redeemCta')}</Link>}
         </section>
     );
 }

@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { forwardRef } from 'react';
 import { Loader2 } from 'lucide-react';
+import { focusRing } from '../../styles/classes';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -14,48 +15,27 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     rightIcon?: React.ReactNode;
 }
 
-const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
-    primary: {
-        background: 'linear-gradient(to right, #4f46e5, #9333ea)',
-        color: 'white',
-        border: 'none',
-    },
-    secondary: {
-        background: 'rgba(255, 255, 255, 0.1)',
-        color: 'white',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-    },
-    danger: {
-        background: '#ef4444',
-        color: 'white',
-        border: 'none',
-    },
-    ghost: {
-        background: 'transparent',
-        color: '#94a3b8',
-        border: 'none',
-    },
-    success: {
-        background: '#22c55e',
-        color: 'white',
-        border: 'none',
-    },
+const BASE = [
+    'inline-flex items-center justify-center gap-2 font-semibold transition-[background-color,transform,opacity]',
+    'duration-150 ease-out-expo disabled:cursor-not-allowed disabled:opacity-60 motion-safe:enabled:active:scale-[0.97]',
+    focusRing,
+].join(' ');
+
+const VARIANTS: Record<ButtonVariant, string> = {
+    primary: 'bg-indigo-600 text-white enabled:hover:bg-indigo-500',
+    secondary: 'bg-white/10 text-white enabled:hover:bg-white/15',
+    danger: 'bg-red-600 text-white enabled:hover:bg-red-700',
+    ghost: 'bg-transparent text-slate-300 enabled:hover:bg-white/10 enabled:hover:text-white',
+    success: 'bg-green-700 text-white enabled:hover:bg-green-800',
 };
 
-const sizeStyles: Record<ButtonSize, React.CSSProperties> = {
-    sm: {
-        padding: '0.375rem 0.75rem',
-        fontSize: '0.875rem',
-    },
-    md: {
-        padding: '0.5rem 1rem',
-        fontSize: '1rem',
-    },
-    lg: {
-        padding: '0.75rem 1.5rem',
-        fontSize: '1.125rem',
-    },
+const SIZES: Record<ButtonSize, string> = {
+    sm: 'rounded-lg px-3 py-1.5 text-sm',
+    md: 'rounded-xl px-4 py-2.5 text-base',
+    lg: 'rounded-xl px-6 py-3.5 text-lg',
 };
+
+const SPINNER_SIZES: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 20 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
     variant = 'primary',
@@ -66,39 +46,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
     rightIcon,
     disabled,
     children,
-    style,
+    className = '',
     ...props
-}, ref) => {
-    const baseStyle: React.CSSProperties = {
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '0.5rem',
-        borderRadius: '0.5rem',
-        fontWeight: 600,
-        cursor: disabled || isLoading ? 'not-allowed' : 'pointer',
-        opacity: disabled || isLoading ? 0.7 : 1,
-        transition: 'opacity 0.2s, background 0.2s',
-        width: fullWidth ? '100%' : 'auto',
-        ...variantStyles[variant],
-        ...sizeStyles[size],
-        ...style,
-    };
-
-    return (
-        <button
-            ref={ref}
-            disabled={disabled || isLoading}
-            style={baseStyle}
-            {...props}
-        >
-            {isLoading ? (
-                <Loader2 size={size === 'sm' ? 14 : size === 'lg' ? 20 : 16} className="animate-spin" />
-            ) : leftIcon}
-            {children}
-            {!isLoading && rightIcon}
-        </button>
-    );
-});
+}, ref) => (
+    <button
+        ref={ref}
+        disabled={disabled || isLoading}
+        className={`${BASE} ${VARIANTS[variant]} ${SIZES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+        {...props}
+    >
+        {isLoading ? <Loader2 size={SPINNER_SIZES[size]} className="animate-spin" aria-hidden="true" /> : leftIcon}
+        {children}
+        {!isLoading && rightIcon}
+    </button>
+));
 
 Button.displayName = 'Button';

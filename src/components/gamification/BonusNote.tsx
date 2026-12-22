@@ -12,8 +12,8 @@ export function BonusNote() {
     if (!data || data.totalBonusRate <= 0) return null;
 
     return (
-        <p className="mb-4 flex items-start gap-2 rounded-xl border border-green-400/20 bg-green-500/10 p-3 text-sm text-green-100">
-            <TrendingUp size={18} className="mt-0.5 shrink-0 text-green-300" aria-hidden="true" />
+        <p className="mb-6 flex items-start gap-2 text-sm font-medium text-green-300">
+            <TrendingUp size={18} className="mt-px shrink-0" aria-hidden="true" />
             <span>{t('gamification.bonus.note', { percent: fmt.percent(data.totalBonusRate) })}</span>
         </p>
     );

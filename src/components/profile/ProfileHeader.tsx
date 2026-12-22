@@ -1,67 +1,58 @@
-import { User, Shield, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { ShieldCheck, User } from 'lucide-react';
 import { VerificationLevel, type UserProfileDto } from '../../types/user';
 import type { WalletDto } from '../../types/wallet';
-import { formatDate } from './profileStyles';
 import { features } from '../../config/features';
+import { useFormatters } from '../../hooks/useFormatters';
+import { ui } from '../../styles/classes';
+import { HexTile } from '../brand/HexTile';
 
 interface ProfileHeaderProps {
     user: UserProfileDto;
     wallet: WalletDto | null;
 }
 
-export function ProfileHeader({ user, wallet }: ProfileHeaderProps) {
-    const isVerified = user.verificationLevel === VerificationLevel.VERIFIED;
-    const displayName = user.displayName || user.firstName ? `${user.firstName} ${user.lastName}` : 'User';
+interface Fact {
+    label: string;
+    value: string;
+}
 
-    const headerGradientStyle = {
-        background: 'linear-gradient(to right, #4f46e5, #9333ea)',
-        padding: '2rem',
-        borderRadius: '1rem',
-        color: 'white',
-        marginBottom: '2rem'
-    };
+export function ProfileHeader({ user, wallet }: ProfileHeaderProps) {
+    const { t } = useTranslation();
+    const fmt = useFormatters();
+    const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
+    const initials = [user.firstName, user.lastName].map(name => name?.charAt(0) ?? '').join('');
+
+    const facts: Fact[] = [
+        { label: t('tasks.reputation'), value: fmt.points(user.reputation) },
+        { label: t('profile.tasksCompleted'), value: fmt.points(user.tasksCompleted) },
+        ...(features.legacyMoney ? [{ label: t('profile.balance'), value: `$${wallet?.balance?.toFixed(2) || '0.00'}` }] : []),
+        { label: t('profile.memberSince'), value: fmt.date(user.createdAt) },
+        { label: t('profile.accountStatus'), value: t(`profile.accountStatuses.${user.accountStatus}`) },
+    ];
 
     return (
-        <div style={headerGradientStyle}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                <div style={{ width: '6rem', height: '6rem', background: 'rgba(255,255,255,0.2)', borderRadius: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <User size={48} color="white" />
-                </div>
-                <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: 600 }}>{displayName}</h2>
-                        {isVerified && (
-                            <div style={{ padding: '0.25rem', background: 'rgba(255,255,255,0.2)', borderRadius: '999px' }} title="Verified">
-                                <Shield size={20} />
-                            </div>
-                        )}
-                    </div>
-                    <div style={{ color: '#e0e7ff', marginBottom: '1rem' }}>{user.email}</div>
-                    <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.875rem' }}>
-                        <div>
-                            <div style={{ color: '#e0e7ff' }}>Reputation</div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                                <Star size={16} fill="white" />
-                                <span>{user.reputation}</span>
-                            </div>
+        <section className={`${ui.hero} flex flex-col gap-6 sm:flex-row sm:items-center`}>
+            <HexTile tone="night" className="h-24 w-24">
+                {initials ? <span className="font-display text-2xl font-semibold">{initials}</span> : <User size={36} />}
+            </HexTile>
+            <div className="min-w-0 flex-1">
+                <h2 className="flex items-center gap-2 text-2xl font-semibold">
+                    <span className="min-w-0 break-words">{fullName || user.displayName || t('dashboard.defaultName')}</span>
+                    {user.verificationLevel === VerificationLevel.VERIFIED && (
+                        <ShieldCheck size={22} className="shrink-0 text-green-300" role="img" aria-label={t('profile.verification.verified')} />
+                    )}
+                </h2>
+                <p className="mt-1 break-all text-indigo-100">{user.email}</p>
+                <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+                    {facts.map(fact => (
+                        <div key={fact.label}>
+                            <dt className="text-sm text-indigo-100">{fact.label}</dt>
+                            <dd className="mt-0.5 font-semibold tabular-nums">{fact.value}</dd>
                         </div>
-                        <div>
-                            <div style={{ color: '#e0e7ff' }}>Member Since</div>
-                            <div>{formatDate(user.createdAt)}</div>
-                        </div>
-                        {features.legacyMoney && (
-                            <div>
-                                <div style={{ color: '#e0e7ff' }}>Balance</div>
-                                <div>${wallet?.balance?.toFixed(2) || '0.00'}</div>
-                            </div>
-                        )}
-                        <div>
-                            <div style={{ color: '#e0e7ff' }}>Account Status</div>
-                            <div>{user.accountStatus}</div>
-                        </div>
-                    </div>
-                </div>
+                    ))}
+                </dl>
             </div>
-        </div>
+        </section>
     );
 }

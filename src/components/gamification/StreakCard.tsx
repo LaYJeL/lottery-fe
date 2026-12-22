@@ -1,25 +1,27 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check } from 'lucide-react';
 import type { StreakDto, StreakMilestoneDto } from '../../types/gamification';
 import { useFormatters } from '../../hooks/useFormatters';
 import { nextMilestone } from '../../utils/gamification';
 import { ui } from '../../styles/classes';
 import { FormAlert } from '../common/FormAlert';
 import { ProgressBar } from '../common/ProgressBar';
+import { Tick } from '../common/Tick';
 import { Button } from '../ui/Button';
 import { WeekMarks } from './WeekMarks';
 
 interface StreakCardProps {
     streak: StreakDto;
     milestones: StreakMilestoneDto[];
+    /** The check-in was made just now, not on an earlier visit. */
+    isJustChecked: boolean;
     onCheckIn: () => void;
     isCheckingIn: boolean;
     error: string | null;
 }
 
 /** Daily check-in with the last seven days and the way to the next streak bonus. */
-export function StreakCard({ streak, milestones, onCheckIn, isCheckingIn, error }: StreakCardProps) {
+export function StreakCard({ streak, milestones, isJustChecked, onCheckIn, isCheckingIn, error }: StreakCardProps) {
     const { t } = useTranslation();
     const fmt = useFormatters();
     const titleId = useId();
@@ -41,10 +43,12 @@ export function StreakCard({ streak, milestones, onCheckIn, isCheckingIn, error 
                     <p className="shrink-0 text-sm tabular-nums text-slate-400">{t('gamification.streak.best', { days: streak.longest })}</p>
                 )}
             </div>
-            <WeekMarks streak={streak} />
+            <WeekMarks streak={streak} isJustChecked={isJustChecked} />
             {milestone && (
                 <div>
+                    {/* The key starts the bar from zero for a new milestone, so a reached goal doesn't look like a loss. */}
                     <ProgressBar
+                        key={milestone.days}
                         value={streak.current}
                         max={milestone.days}
                         label={t('gamification.streak.progress')}
@@ -59,8 +63,8 @@ export function StreakCard({ streak, milestones, onCheckIn, isCheckingIn, error 
             <FormAlert message={error} />
             <div className="mt-auto flex flex-col gap-2">
                 {streak.checkedInToday ? (
-                    <p className="flex items-center justify-center gap-2 rounded-lg bg-green-500/10 px-4 py-2 font-semibold text-green-300" role="status">
-                        <Check size={18} aria-hidden="true" />
+                    <p className="flex items-center justify-center gap-2 py-2.5 font-semibold text-green-300" role="status">
+                        <Tick isAnimated={isJustChecked} />
                         {t('gamification.streak.done')}
                     </p>
                 ) : (

@@ -1,113 +1,48 @@
+import { useTranslation } from 'react-i18next';
 import { X, CheckCircle2, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 import type { Toast as ToastType } from '../../hooks/useToast';
+import { focusRing } from '../../styles/classes';
 
 interface ToastContainerProps {
     toasts: ToastType[];
     onRemove: (id: string) => void;
 }
 
-const toastStyles = {
-    success: {
-        background: 'rgba(34, 197, 94, 0.15)',
-        border: '1px solid rgba(34, 197, 94, 0.3)',
-        iconColor: '#22c55e',
-    },
-    error: {
-        background: 'rgba(239, 68, 68, 0.15)',
-        border: '1px solid rgba(239, 68, 68, 0.3)',
-        iconColor: '#ef4444',
-    },
-    warning: {
-        background: 'rgba(234, 179, 8, 0.15)',
-        border: '1px solid rgba(234, 179, 8, 0.3)',
-        iconColor: '#eab308',
-    },
-    info: {
-        background: 'rgba(99, 102, 241, 0.15)',
-        border: '1px solid rgba(99, 102, 241, 0.3)',
-        iconColor: '#6366f1',
-    },
-};
-
-const icons = {
-    success: CheckCircle2,
-    error: AlertCircle,
-    warning: AlertTriangle,
-    info: Info,
+const ICONS = {
+    success: { icon: CheckCircle2, tone: 'text-green-300' },
+    error: { icon: AlertCircle, tone: 'text-red-300' },
+    warning: { icon: AlertTriangle, tone: 'text-yellow-300' },
+    info: { icon: Info, tone: 'text-indigo-300' },
 };
 
 export function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
+    const { t } = useTranslation();
     if (toasts.length === 0) return null;
 
     return (
-        <div
-            style={{
-                position: 'fixed',
-                top: '1rem',
-                right: '1rem',
-                zIndex: 9999,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.75rem',
-                maxWidth: '24rem',
-            }}
-        >
+        <div className="fixed inset-x-4 top-20 z-[9999] flex flex-col gap-3 sm:left-auto sm:right-6 sm:w-96">
             {toasts.map(toast => {
-                const style = toastStyles[toast.type];
-                const Icon = icons[toast.type];
-
+                const { icon: Icon, tone } = ICONS[toast.type];
                 return (
                     <div
                         key={toast.id}
                         role="alert"
                         aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-                        style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '0.75rem',
-                            padding: '1rem',
-                            borderRadius: '0.75rem',
-                            background: style.background,
-                            border: style.border,
-                            backdropFilter: 'blur(12px)',
-                            color: 'white',
-                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                            animation: 'slideIn 0.3s ease-out',
-                        }}
+                        className="flex items-start gap-3 rounded-2xl bg-slate-800 p-4 text-white shadow-2xl shadow-black/50 ring-1 ring-inset ring-white/10 motion-safe:animate-toast-in"
                     >
-                        <Icon size={20} color={style.iconColor} style={{ flexShrink: 0, marginTop: '0.125rem' }} />
-                        <span style={{ flex: 1, fontSize: '0.875rem', lineHeight: 1.5 }}>{toast.message}</span>
+                        <Icon size={20} className={`mt-0.5 shrink-0 ${tone}`} aria-hidden="true" />
+                        <span className="flex-1 text-sm leading-relaxed">{toast.message}</span>
                         <button
+                            type="button"
                             onClick={() => onRemove(toast.id)}
-                            style={{
-                                background: 'none',
-                                border: 'none',
-                                color: '#94a3b8',
-                                cursor: 'pointer',
-                                padding: '0.25rem',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                            aria-label="Dismiss notification"
+                            className={`rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/10 hover:text-white ${focusRing}`}
+                            aria-label={t('common.close')}
                         >
-                            <X size={16} />
+                            <X size={16} aria-hidden="true" />
                         </button>
                     </div>
                 );
             })}
-            <style>{`
-                @keyframes slideIn {
-                    from {
-                        opacity: 0;
-                        transform: translateX(100%);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateX(0);
-                    }
-                }
-            `}</style>
         </div>
     );
 }

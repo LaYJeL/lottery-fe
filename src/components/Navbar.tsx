@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useKeycloak } from '@react-keycloak/web';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogIn, LogOut, Menu, X } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
+import { BrandMark } from './brand/BrandMark';
+import { SlidingMarker } from './common/SlidingMarker';
 import { useAuth } from '../hooks/useAuth';
 import { offerwallService } from '../api/offerwallService';
 import { features } from '../config/features';
-import { focusRing } from '../styles/classes';
+import { focusRing, ui } from '../styles/classes';
 
 interface NavItem {
     to: string;
@@ -15,15 +17,19 @@ interface NavItem {
     end?: boolean;
 }
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${focusRing} ${
-        isActive ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
-    }`;
+const linkBase = ({ isActive }: { isActive: boolean }) =>
+    `rounded-xl px-3 font-medium transition-colors ${focusRing} ${isActive ? 'text-white' : 'text-slate-300 hover:text-white'}`;
+
+/** The active item gets its background from the sliding marker. */
+const linkClass = (state: { isActive: boolean }) => `relative py-2 text-sm ${linkBase(state)}`;
+
+const menuLinkClass = (state: { isActive: boolean }) => `py-3 ${linkBase(state)} ${state.isActive ? 'bg-white/10' : ''}`;
 
 const Navbar = () => {
     const { keycloak } = useKeycloak();
     const { isAdmin } = useAuth();
     const { t } = useTranslation();
+    const { pathname } = useLocation();
     const [hasOfferwall, setHasOfferwall] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -58,7 +64,7 @@ const Navbar = () => {
         <button
             type="button"
             onClick={() => keycloak.logout({ redirectUri: window.location.origin + '/login' })}
-            className={`inline-flex items-center gap-2 rounded-xl border border-indigo-400/40 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500/20 ${focusRing}`}
+            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white ${focusRing}`}
         >
             <LogOut size={16} aria-hidden="true" />
             {t('navbar.logout')}
@@ -67,7 +73,7 @@ const Navbar = () => {
         <button
             type="button"
             onClick={() => keycloak.login()}
-            className={`inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 text-sm font-semibold text-white ${focusRing}`}
+            className={`${ui.primaryLink} text-sm`}
         >
             <LogIn size={16} aria-hidden="true" />
             {t('navbar.login')}
@@ -75,16 +81,16 @@ const Navbar = () => {
     );
 
     return (
-        <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-900/70 backdrop-blur-xl">
+        <header className="sticky top-0 z-50 border-b border-white/5 bg-[#160f2e]/85 backdrop-blur-lg">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-                <NavLink to="/" className={`mr-auto rounded-lg text-xl font-extrabold tracking-tight ${focusRing}`}>
-                    <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-                        {t('nav.brand')}
-                    </span>
+                <NavLink to="/" className={`group mr-auto inline-flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold tracking-tight text-white ${focusRing}`}>
+                    <BrandMark className="h-8 w-8" />
+                    {t('nav.brand')}
                 </NavLink>
 
                 {keycloak.authenticated && (
-                    <nav aria-label={t('nav.main')} className="hidden items-center gap-1 xl:flex">
+                    <nav aria-label={t('nav.main')} className="relative hidden items-center xl:flex">
+                        <SlidingMarker activeKey={pathname} className="inset-y-0 rounded-xl bg-white/10" />
                         {items.map(item => (
                             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
                                 {t(item.labelKey)}
@@ -93,8 +99,8 @@ const Navbar = () => {
                     </nav>
                 )}
 
-                <div className={keycloak.authenticated ? 'hidden items-center gap-3 sm:flex' : 'flex items-center gap-3'}>
-                    <LanguageSwitcher variant="inline" />
+                <div className={keycloak.authenticated ? 'hidden items-center gap-1 sm:flex' : 'flex items-center gap-2'}>
+                    <LanguageSwitcher />
                     {authButton}
                 </div>
 
@@ -116,17 +122,17 @@ const Navbar = () => {
                 <nav
                     id="mobile-nav"
                     aria-label={t('nav.main')}
-                    className="border-t border-white/10 px-4 pb-4 pt-2 xl:hidden motion-safe:animate-fade-in"
+                    className="border-t border-white/5 px-4 pb-4 pt-2 xl:hidden motion-safe:animate-menu-in"
                 >
                     <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                         {items.map(item => (
-                            <NavLink key={item.to} to={item.to} end={item.end} className={linkClass} onClick={closeMenu}>
+                            <NavLink key={item.to} to={item.to} end={item.end} className={menuLinkClass} onClick={closeMenu}>
                                 {t(item.labelKey)}
                             </NavLink>
                         ))}
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3 sm:hidden">
-                        <LanguageSwitcher variant="inline" />
+                        <LanguageSwitcher align="start" />
                         {authButton}
                     </div>
                 </nav>

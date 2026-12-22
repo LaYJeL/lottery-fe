@@ -11,6 +11,8 @@ export interface UseGamificationReturn {
     reload: () => void;
     checkIn: () => Promise<void>;
     isCheckingIn: boolean;
+    /** The user has checked in since the page was opened. */
+    isJustChecked: boolean;
     /** Translated message of a failed check-in. */
     checkInError: string | null;
 }
@@ -32,6 +34,7 @@ export function useGamification(): UseGamificationReturn {
         reload: query.reload,
         checkIn,
         isCheckingIn: isPending,
+        isJustChecked: updated !== null,
         checkInError,
     };
 }

@@ -1,14 +1,15 @@
-import { User, Mail, Phone, MapPin, Calendar, Bell, Settings, Loader2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Bell, Calendar, Mail, MapPin, Pencil, Phone, User } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { UserProfileDto } from '../../types/user';
-import { cardStyle, rowStyle, iconBoxStyle, labelStyle, valueStyle, inputStyle, formatDate } from './profileStyles';
-
-interface EmailResetState {
-    isEditing: boolean;
-    email: string;
-    isLoading: boolean;
-    error: string;
-}
+import { useFormatters } from '../../hooks/useFormatters';
+import { ui } from '../../styles/classes';
+import { HexTile } from '../brand/HexTile';
+import { Button } from '../ui/Button';
+import { Switch } from '../ui/Switch';
+import { EmailEditForm, type EmailResetState } from './EmailEditForm';
 
 interface ProfileInfoCardProps {
     user: UserProfileDto;
@@ -21,6 +22,27 @@ interface ProfileInfoCardProps {
     onToggleNotifications: () => void;
 }
 
+interface InfoRowProps {
+    icon: LucideIcon;
+    label: string;
+    labelId?: string;
+    children: ReactNode;
+    action?: ReactNode;
+}
+
+function InfoRow({ icon: Icon, label, labelId, children, action }: InfoRowProps) {
+    return (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 last:pb-0">
+            <HexTile tone="neutral"><Icon size={18} /></HexTile>
+            <div className="min-w-0 flex-1">
+                <p id={labelId} className="text-sm text-slate-400">{label}</p>
+                <div className="break-words text-white">{children}</div>
+            </div>
+            {action}
+        </div>
+    );
+}
+
 export function ProfileInfoCard({
     user,
     emailResetState,
@@ -29,179 +51,47 @@ export function ProfileInfoCard({
     onEmailEditCancel,
     onEmailChange,
     onEmailSave,
-    onToggleNotifications
+    onToggleNotifications,
 }: ProfileInfoCardProps) {
     const { t } = useTranslation();
+    const fmt = useFormatters();
+    const notificationsId = useId();
+    const notSet = <span className="text-slate-400">{t('profile.notSet')}</span>;
+    const fullName = [user.firstName, user.lastName, user.middleName].filter(Boolean).join(' ');
+
     return (
-        <div style={cardStyle}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Account Information</h2>
-                <button
-                    onClick={onEditProfile}
-                    style={{ fontSize: '0.875rem', color: '#646cff', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-                >
-                    <Settings size={20} /> Edit Profile
-                </button>
+        <section className={ui.card}>
+            <div className="flex items-center justify-between gap-4">
+                <h2 className={ui.sectionTitle}>{t('profile.infoTitle')}</h2>
+                <Button size="sm" variant="secondary" leftIcon={<Pencil size={14} aria-hidden="true" />} onClick={onEditProfile}>{t('profile.editTitle')}</Button>
             </div>
-            <div>
-                {/* Full Name */}
-                <div style={rowStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <div style={iconBoxStyle()}><User size={20} /></div>
-                        <div>
-                            <div style={labelStyle}>Full Name</div>
-                            <div style={valueStyle}>{user.firstName} {user.lastName} {user.middleName}</div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Email */}
-                <div style={rowStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <div style={iconBoxStyle()}><Mail size={20} /></div>
-                        <div>
-                            <div style={labelStyle}>Email</div>
-                            {!emailResetState.isEditing ? (
-                                <div style={valueStyle}>{user.email}</div>
-                            ) : (
-                                <input
-                                    type="email"
-                                    value={emailResetState.email}
-                                    onChange={(e) => onEmailChange(e.target.value)}
-                                    style={{
-                                        ...inputStyle,
-                                        marginTop: 0,
-                                        padding: '0.25rem 0.5rem',
-                                        width: '250px'
-                                    }}
-                                />
-                            )}
-                        </div>
-                    </div>
-                    {!emailResetState.isEditing ? (
-                        <button
-                            onClick={onEmailEditStart}
-                            style={{
-                                padding: '0.5rem 1rem',
-                                background: '#334155',
-                                color: 'white',
-                                borderRadius: '0.5rem',
-                                border: 'none',
-                                cursor: 'pointer',
-                                fontSize: '0.875rem',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.5rem'
-                            }}
-                        >
-                            <Settings size={16} /> Edit
-                        </button>
-                    ) : (
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button
-                                onClick={onEmailEditCancel}
-                                style={{
-                                    padding: '0.5rem 1rem',
-                                    background: 'transparent',
-                                    color: '#94a3b8',
-                                    border: '1px solid #94a3b8',
-                                    borderRadius: '0.5rem',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={onEmailSave}
-                                disabled={emailResetState.isLoading}
-                                style={{
-                                    padding: '0.5rem 1rem',
-                                    background: '#4f46e5',
-                                    color: 'white',
-                                    borderRadius: '0.5rem',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '0.5rem'
-                                }}
-                            >
-                                {emailResetState.isLoading && <Loader2 size={16} className="animate-spin" />}
-                                Save
-                            </button>
-                        </div>
+            <div className="mt-2 divide-y divide-white/8">
+                <InfoRow icon={User} label={t('profile.fullName')}>{fullName || notSet}</InfoRow>
+                <InfoRow
+                    icon={Mail}
+                    label={t('profile.email')}
+                    action={!emailResetState.isEditing && (
+                        <button type="button" className={ui.smallButton} aria-label={t('profile.editEmail')} onClick={onEmailEditStart}>{t('profile.edit')}</button>
                     )}
-                </div>
-
-                {/* Phone Number */}
-                <div style={rowStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <div style={iconBoxStyle()}><Phone size={20} /></div>
-                        <div>
-                            <div style={labelStyle}>Phone Number</div>
-                            <div style={valueStyle}>{user.phoneNumber || 'Not set'}</div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Birth Date */}
-                <div style={rowStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <div style={iconBoxStyle()}><Calendar size={20} /></div>
-                        <div>
-                            <div style={labelStyle}>Birth Date</div>
-                            <div style={valueStyle}>{formatDate(user.birthDate)}</div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Country */}
-                <div style={rowStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <div style={iconBoxStyle()}><MapPin size={20} /></div>
-                        <div>
-                            <div style={labelStyle}>Country</div>
-                            <div style={valueStyle}>
-                                {user.country ? t(`countries.${user.country}`, { defaultValue: user.country }) : t('profile.notSet')}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Email Notifications Toggle */}
-                <div style={rowStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <div style={iconBoxStyle()}><Bell size={20} /></div>
-                        <div>
-                            <div style={labelStyle}>Email Notifications</div>
-                            <div style={valueStyle}>Receive updates via email</div>
-                        </div>
-                    </div>
-                    <div
-                        onClick={onToggleNotifications}
-                        style={{
-                            width: '3rem',
-                            height: '1.5rem',
-                            background: user.emailNotifications ? '#4f46e5' : '#334155',
-                            borderRadius: '999px',
-                            position: 'relative',
-                            cursor: 'pointer',
-                            transition: 'background-color 0.2s'
-                        }}
-                    >
-                        <div style={{
-                            width: '1.25rem',
-                            height: '1.25rem',
-                            background: 'white',
-                            borderRadius: '50%',
-                            position: 'absolute',
-                            top: '0.125rem',
-                            left: user.emailNotifications ? 'calc(100% - 1.375rem)' : '0.125rem',
-                            transition: 'left 0.2s'
-                        }} />
-                    </div>
-                </div>
+                >
+                    {emailResetState.isEditing
+                        ? <EmailEditForm state={emailResetState} onChange={onEmailChange} onCancel={onEmailEditCancel} onSave={onEmailSave} />
+                        : <span className="break-all">{user.email}</span>}
+                </InfoRow>
+                <InfoRow icon={Phone} label={t('profile.phone')}>{user.phoneNumber || notSet}</InfoRow>
+                <InfoRow icon={Calendar} label={t('profile.birthDate')}>{user.birthDate ? fmt.date(user.birthDate) : notSet}</InfoRow>
+                <InfoRow icon={MapPin} label={t('profile.country')}>
+                    {user.country ? t(`countries.${user.country}`, { defaultValue: user.country }) : notSet}
+                </InfoRow>
+                <InfoRow
+                    icon={Bell}
+                    label={t('profile.notifications')}
+                    labelId={notificationsId}
+                    action={<Switch isOn={user.emailNotifications} labelledBy={notificationsId} onToggle={onToggleNotifications} />}
+                >
+                    {t('profile.notificationsText')}
+                </InfoRow>
             </div>
-        </div>
+        </section>
     );
 }
