@@ -1,19 +1,17 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BadgeCheck } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { PhoneCodeForm } from './PhoneCodeForm';
+import type { PhoneVerificationState } from '../../hooks/usePhoneVerification';
 import { ui } from '../../styles/classes';
-
-export interface VerificationState {
-    isSent: boolean;
-    code: string;
-    isLoading: boolean;
-    error: string;
-}
 
 interface PhoneVerificationFieldProps {
     phoneNumber: string;
-    canVerify: boolean;
-    verificationState: VerificationState;
+    /** The number stored in the profile: codes are sent to this one, not to an unsaved edit. */
+    savedPhoneNumber: string;
+    isVerified: boolean;
+    verificationState: PhoneVerificationState;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onSendVerification: () => void;
     onConfirmVerification: () => void;
@@ -23,7 +21,8 @@ interface PhoneVerificationFieldProps {
 /** Phone input plus the OTP send/confirm flow; errors are shown inline (no alert). */
 export function PhoneVerificationField({
     phoneNumber,
-    canVerify,
+    savedPhoneNumber,
+    isVerified,
     verificationState,
     onInputChange,
     onSendVerification,
@@ -32,8 +31,12 @@ export function PhoneVerificationField({
 }: PhoneVerificationFieldProps) {
     const { t } = useTranslation();
     const phoneId = useId();
-    const codeId = useId();
+    const hintId = useId();
     const errorId = useId();
+
+    const isEdited = phoneNumber !== savedPhoneNumber;
+    const canVerify = !isEdited && savedPhoneNumber !== '' && !isVerified;
+    const { sentAt, pending, error } = verificationState;
 
     return (
         <div>
@@ -48,35 +51,35 @@ export function PhoneVerificationField({
                     className={`${ui.input} sm:flex-1`}
                     placeholder={t('profile.phonePlaceholder')}
                     autoComplete="tel"
-                    aria-describedby={verificationState.error ? errorId : undefined}
+                    aria-describedby={isEdited ? hintId : undefined}
                 />
-                {canVerify && !verificationState.isSent && (
-                    <Button type="button" variant="secondary" onClick={onSendVerification} isLoading={verificationState.isLoading}>
+                {canVerify && sentAt === null && (
+                    <Button type="button" variant="secondary" onClick={onSendVerification} isLoading={pending === 'send'}>
                         {t('profile.verifyPhone')}
                     </Button>
                 )}
-                {canVerify && verificationState.isSent && (
-                    <div className="flex gap-2">
-                        <label htmlFor={codeId} className="sr-only">{t('profile.verificationCode')}</label>
-                        <input
-                            id={codeId}
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            value={verificationState.code}
-                            onChange={(e) => onVerificationCodeChange(e.target.value)}
-                            placeholder={t('profile.codePlaceholder')}
-                            className={`${ui.input} w-32`}
-                        />
-                        <Button type="button" variant="success" onClick={onConfirmVerification} isLoading={verificationState.isLoading}>
-                            {t('common.confirm')}
-                        </Button>
-                    </div>
-                )}
             </div>
-            {verificationState.error && (
-                <p id={errorId} role="alert" className="mt-2 text-sm text-red-400">{verificationState.error}</p>
+            {isEdited && phoneNumber.trim() !== '' && (
+                <p id={hintId} className="mt-2 text-sm text-slate-400">{t('profile.phoneSaveFirst')}</p>
             )}
+            {!isEdited && isVerified && (
+                <p role="status" className="mt-2 flex items-center gap-1.5 text-sm text-green-400">
+                    <BadgeCheck size={16} aria-hidden="true" />
+                    {t('profile.phoneConfirmed')}
+                </p>
+            )}
+            {canVerify && sentAt !== null && (
+                <PhoneCodeForm
+                    phoneNumber={savedPhoneNumber}
+                    sentAt={sentAt}
+                    state={verificationState}
+                    errorId={errorId}
+                    onSend={onSendVerification}
+                    onConfirm={onConfirmVerification}
+                    onCodeChange={onVerificationCodeChange}
+                />
+            )}
+            {canVerify && error && <p id={errorId} role="alert" className="mt-2 text-sm text-red-400">{error}</p>}
         </div>
     );
 }

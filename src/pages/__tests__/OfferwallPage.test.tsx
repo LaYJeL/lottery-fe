@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../keycloak', () => ({ default: { authenticated: true } }));
@@ -18,6 +19,8 @@ const getProviders = vi.mocked(offerwallService.getProviders);
 const getOfferwallUrl = vi.mocked(offerwallService.getOfferwallUrl);
 
 const URL = 'https://web.bitlabs.ai/?uid=abc&token=t&theme=DARK';
+const CPX_URL = 'https://offers.cpx-research.com/index.php?app_id=1&ext_user_id=lp-abc&secure_hash=h';
+const TWO_PROVIDERS = [{ provider: 'bitlabs', name: 'BitLabs' }, { provider: 'cpxresearch', name: 'CPX Research' }];
 const renderPage = () => render(<MemoryRouter><OfferwallPage /></MemoryRouter>);
 
 describe('OfferwallPage', () => {
@@ -65,6 +68,45 @@ describe('OfferwallPage', () => {
 
         expect(await screen.findByText('Surveys are temporarily unavailable.')).toBeInTheDocument();
         expect(getOfferwallUrl).not.toHaveBeenCalled();
+    });
+
+    it('shows no switch while there is only one provider', async () => {
+        renderPage();
+
+        await screen.findByTitle('Offerwall');
+        expect(screen.queryByRole('group', { name: 'Survey provider' })).not.toBeInTheDocument();
+    });
+
+    it('switches between providers and loads a URL only for the chosen one', async () => {
+        getProviders.mockResolvedValue(TWO_PROVIDERS);
+        getOfferwallUrl.mockImplementation(async provider => ({ provider, url: provider === 'bitlabs' ? URL : CPX_URL }));
+        const user = userEvent.setup();
+        renderPage();
+
+        expect(await screen.findByTitle('Offerwall')).toHaveAttribute('src', URL);
+        expect(getOfferwallUrl.mock.calls).toEqual([['bitlabs']]);
+        expect(screen.getByRole('button', { name: 'BitLabs' })).toHaveAttribute('aria-pressed', 'true');
+
+        await user.click(screen.getByRole('button', { name: 'CPX Research' }));
+
+        expect(await screen.findByTitle('Offerwall')).toHaveAttribute('src', CPX_URL);
+        expect(screen.getByRole('button', { name: 'CPX Research' })).toHaveAttribute('aria-pressed', 'true');
+        expect(getOfferwallUrl.mock.calls).toEqual([['bitlabs'], ['cpxresearch']]);
+        expect(getProviders).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the user move on to the other provider when one is unavailable', async () => {
+        getProviders.mockResolvedValue(TWO_PROVIDERS);
+        getOfferwallUrl.mockImplementation(async provider => {
+            if (provider === 'bitlabs') throw new ApiError(404, 'OFFERWALL_UNAVAILABLE', 'raw', null);
+            return { provider, url: CPX_URL };
+        });
+        const user = userEvent.setup();
+        renderPage();
+
+        expect(await screen.findByText('Surveys are temporarily unavailable.')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'CPX Research' }));
+        expect(await screen.findByTitle('Offerwall')).toHaveAttribute('src', CPX_URL);
     });
 
     it('shows a retryable error for other failures', async () => {

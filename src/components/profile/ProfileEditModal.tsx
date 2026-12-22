@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
+import type { PhoneVerificationState } from '../../hooks/usePhoneVerification';
 import type { UserProfileDto } from '../../types/user';
 import type { ProfileFormData } from '../../utils/profile';
 import { CountrySelect } from './CountrySelect';
-import { PhoneVerificationField, type VerificationState } from './PhoneVerificationField';
+import { PhoneVerificationField } from './PhoneVerificationField';
 import { ui } from '../../styles/classes';
 
 export interface ProfileUpdateError {
@@ -21,7 +22,7 @@ interface ProfileEditModalProps {
     formData: ProfileFormData;
     isUpdating: boolean;
     updateError: ProfileUpdateError | null;
-    verificationState: VerificationState;
+    verificationState: PhoneVerificationState;
     onClose: () => void;
     onSubmit: (e: React.FormEvent) => void;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -81,7 +82,8 @@ export function ProfileEditModal({
                 </div>
                 <PhoneVerificationField
                     phoneNumber={formData.phoneNumber}
-                    canVerify={!!user.onboardingStatus?.phonePresent && !user.onboardingStatus?.phoneVerified}
+                    savedPhoneNumber={user.phoneNumber ?? ''}
+                    isVerified={!!user.onboardingStatus?.phoneVerified}
                     verificationState={verificationState}
                     onInputChange={onInputChange}
                     onSendVerification={onSendVerification}

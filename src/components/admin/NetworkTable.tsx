@@ -72,7 +72,7 @@ const NetworkRow = memo(function NetworkRow({ network, onEdit, onCopyError }: Ne
                     <code className={`${ui.mono} flex-1`}>{network.postbackUrl}</code>
                     <CopyButton value={network.postbackUrl} label={t('admin.networks.copyPostbackUrl')} onError={onCopyError} />
                 </div>
-                {network.adapterType === 'GENERIC' && network.postbackUrlExample && (
+                {network.postbackUrlExample && (
                     <div className="mt-2">
                         <p className="text-xs text-slate-400">{t('admin.networks.postbackUrlExample')}</p>
                         <div className="flex items-start gap-2">

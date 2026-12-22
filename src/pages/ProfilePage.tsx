@@ -7,6 +7,7 @@ import { walletService } from '../api/walletService';
 import type { WalletDto } from '../types/wallet';
 import type { ProfileUpdateError } from '../components/profile/ProfileEditModal';
 import { features } from '../config/features';
+import { usePhoneVerification } from '../hooks/usePhoneVerification';
 import { getApiErrorMessage, hasErrorCode } from '../utils/apiErrorMessage';
 import { buildProfileUpdate, toCountryCode, type ProfileFormData } from '../utils/profile';
 import { requestReauth } from '../utils/reauth';
@@ -41,12 +42,6 @@ const ProfilePage = () => {
         displayName: '',
         birthDate: ''
     });
-    const [verificationState, setVerificationState] = useState({
-        isSent: false,
-        code: '',
-        isLoading: false,
-        error: ''
-    });
     const [emailResetState, setEmailResetState] = useState({
         isEditing: false,
         email: '',
@@ -54,9 +49,9 @@ const ProfilePage = () => {
         error: ''
     });
 
-    const fetchProfile = useCallback(() => {
+    const fetchProfile = useCallback(async () => {
         if (keycloak.authenticated) {
-            userService.getProfile()
+            await userService.getProfile()
                 .then(data => {
                     setUser(data);
                     setLoadError(null);
@@ -97,8 +92,10 @@ const ProfilePage = () => {
         }
     }, [keycloak.authenticated]);
 
+    const phoneVerification = usePhoneVerification(fetchProfile);
+
     useEffect(() => {
-        fetchProfile();
+        void fetchProfile();
         fetchWallet();
     }, [fetchProfile, fetchWallet]);
 
@@ -107,7 +104,10 @@ const ProfilePage = () => {
         setIsUpdating(true);
         setUpdateError(null);
         try {
-            await userService.updateProfile(buildProfileUpdate(formData, user?.phoneNumber));
+            const update = buildProfileUpdate(formData, user?.phoneNumber);
+            await userService.updateProfile(update);
+            // A code sent to the previous number is useless for the new one.
+            if (update.phoneNumber !== undefined) phoneVerification.reset();
             await fetchProfile();
             setIsEditModalOpen(false);
         } catch (err) {
@@ -144,31 +144,6 @@ const ProfilePage = () => {
             await fetchProfile();
         } catch {
             setUser({ ...user, emailNotifications: !newValue });
-        }
-    };
-
-    const handleSendVerification = async () => {
-        setVerificationState(prev => ({ ...prev, isLoading: true, error: '' }));
-        try {
-            await userService.sendPhoneVerification();
-            setVerificationState(prev => ({ ...prev, isSent: true }));
-        } catch (err) {
-            setVerificationState(prev => ({ ...prev, error: getApiErrorMessage(err, t) }));
-        } finally {
-            setVerificationState(prev => ({ ...prev, isLoading: false }));
-        }
-    };
-
-    const handleConfirmVerification = async () => {
-        setVerificationState(prev => ({ ...prev, isLoading: true, error: '' }));
-        try {
-            await userService.confirmPhoneVerification(verificationState.code);
-            await fetchProfile();
-            setVerificationState({ isSent: false, code: '', isLoading: false, error: '' });
-        } catch (err) {
-            setVerificationState(prev => ({ ...prev, error: getApiErrorMessage(err, t) }));
-        } finally {
-            setVerificationState(prev => ({ ...prev, isLoading: false }));
         }
     };
 
@@ -216,14 +191,14 @@ const ProfilePage = () => {
                     formData={formData}
                     isUpdating={isUpdating}
                     updateError={updateError}
-                    verificationState={verificationState}
+                    verificationState={phoneVerification.state}
                     onClose={() => setIsEditModalOpen(false)}
                     onSubmit={handleUpdate}
                     onInputChange={handleInputChange}
                     onSelectChange={handleSelectChange}
-                    onSendVerification={handleSendVerification}
-                    onConfirmVerification={handleConfirmVerification}
-                    onVerificationCodeChange={(code) => setVerificationState(prev => ({ ...prev, code }))}
+                    onSendVerification={phoneVerification.send}
+                    onConfirmVerification={phoneVerification.confirm}
+                    onVerificationCodeChange={phoneVerification.changeCode}
                     onReauth={requestReauth}
                 />
                 <VerificationStatus user={user} onEditProfile={openEditModal} />
