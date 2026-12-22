@@ -6,6 +6,7 @@ import type { PagedResponse } from '../../types/common';
 import { ConversionList } from './ConversionList';
 import { LedgerHistory } from './LedgerHistory';
 import { Pagination } from '../common/Pagination';
+import { SlidingMarker } from '../common/SlidingMarker';
 import { SkeletonRows } from '../common/Skeletons';
 import { EmptyState, ErrorState } from '../common/StateMessages';
 import { getApiErrorMessage } from '../../utils/apiErrorMessage';
@@ -15,8 +16,8 @@ type Tab = 'activity' | 'history';
 
 const PAGE_SIZE = 20;
 
-const tabClass = (active: boolean) => `rounded-xl px-4 py-2 text-sm font-medium transition-colors ${focusRing} ${
-    active ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+const tabClass = (active: boolean) => `relative rounded-lg px-4 py-2 text-sm font-medium transition-colors ${focusRing} ${
+    active ? 'text-white' : 'text-slate-300 hover:text-white'
 }`;
 
 /** Activity (conversions) and History (ledger) lists, each paged; only the active tab is fetched. */
@@ -47,7 +48,8 @@ export function PointsTabs() {
 
     return (
         <section className={ui.card}>
-            <div role="group" aria-label={t('points.tabsLabel')} className="mb-4 inline-flex gap-1 rounded-2xl border border-white/10 bg-slate-900/40 p-1">
+            <div role="group" aria-label={t('points.tabsLabel')} className="relative mb-4 inline-flex rounded-xl bg-black/25 p-1">
+                <SlidingMarker activeKey={tab} className="inset-y-1 rounded-lg bg-indigo-600" />
                 <button type="button" aria-pressed={tab === 'activity'} className={tabClass(tab === 'activity')} onClick={() => setTab('activity')}>
                     {t('points.tabActivity')}
                 </button>
@@ -55,9 +57,11 @@ export function PointsTabs() {
                     {t('points.tabHistory')}
                 </button>
             </div>
-            {tab === 'activity'
-                ? renderPaged(conversions, setActivityPage, items => <ConversionList conversions={items} />)
-                : renderPaged(ledger, setHistoryPage, items => <LedgerHistory entries={items} />)}
+            <div key={tab} className="motion-safe:animate-fade-in">
+                {tab === 'activity'
+                    ? renderPaged(conversions, setActivityPage, items => <ConversionList conversions={items} />)
+                    : renderPaged(ledger, setHistoryPage, items => <LedgerHistory entries={items} />)}
+            </div>
         </section>
     );
 }

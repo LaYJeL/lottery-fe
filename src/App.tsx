@@ -1,8 +1,9 @@
 import { useKeycloak } from '@react-keycloak/web';
-import { BrowserRouter, Route, Routes, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Navbar from "./components/Navbar";
+import { BrandMark } from "./components/brand/BrandMark";
 import ErrorBoundary from "./components/ErrorBoundary";
 import AdminRoute from "./components/AdminRoute";
 import { LoadingSpinner } from "./components/ui/LoadingSpinner";
@@ -38,7 +39,21 @@ const adminPage = (page: ReactNode) => (
     </AdminRoute>
 );
 
+const PageLoader = () => {
+    const { t } = useTranslation();
+    return (
+        <div className="flex min-h-svh items-center justify-center" role="status">
+            <BrandMark className="h-14 w-14 motion-safe:animate-pulse" />
+            <span className="sr-only">{t('common.loading')}</span>
+        </div>
+    );
+};
 
+/** Fades the content in when the address changes; the header stays where it is. */
+const PageFade = ({ children }: { children: ReactNode }) => {
+    const { pathname } = useLocation();
+    return <div key={pathname} className="motion-safe:animate-page-in">{children}</div>;
+};
 
 function App() {
     const { keycloak, initialized } = useKeycloak();
@@ -104,12 +119,13 @@ function App() {
         return <MaintenancePage />;
     }
 
-    if (!initialized) return <div>Loading...</div>;
+    if (!initialized) return <PageLoader />;
 
     return (
         <BrowserRouter>
             <div>
                 {keycloak.authenticated && <Navbar />}
+                <PageFade>
                 <Routes>
                     <Route path="/" element={keycloak.authenticated ? <ErrorBoundary><DashboardPage /></ErrorBoundary> : <WelcomePage />} />
                     <Route path="/status" element={keycloak.authenticated ? <ErrorBoundary><HomePage /></ErrorBoundary> : <Navigate to="/" />} />
@@ -131,6 +147,7 @@ function App() {
                     <Route path="/admin/offers" element={keycloak.authenticated ? <ErrorBoundary>{adminPage(<AdminOffersPage />)}</ErrorBoundary> : <Navigate to="/" />} />
                     <Route path="/login" element={<LoginRedirect />} />
                 </Routes>
+                </PageFade>
             </div>
         </BrowserRouter>
     );
@@ -150,7 +167,7 @@ const LoginRedirect = () => {
         }
     }, [initialized, keycloak, navigate]);
 
-    return <div>Redirecting to login...</div>;
+    return <PageLoader />;
 };
 
 export default App;

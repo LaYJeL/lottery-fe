@@ -1,6 +1,7 @@
 // Admin contract (spec 9.2 / 11.3).
 
 import type { RedemptionOptionDto, RedemptionDto } from './redemption';
+import type { UserLevel } from './gamification';
 import type { ConversionStatus } from './points';
 
 export type NetworkAdapterType = 'BITLABS' | 'GENERIC';
@@ -46,7 +47,10 @@ export interface AdminPhoneVerificationDto { userId: string; phone: string; phon
 export type ConversionReviewAction = 'CREDIT' | 'REJECT' | 'APPLY_REVERSAL' | 'DISMISS';
 export interface AdminConversionDto { id: string; networkCode: string; userId: string; offerId: string | null;
     clickId: string | null; externalTxnId: string; offerName: string | null; payoutAmount: number; payoutCurrency: string;
-    marginApplied: number; rewardPoints: number; status: ConversionStatus; cycle: number; holdUntil: string;
+    marginApplied: number; rewardPoints: number;
+    /** Part of `rewardPoints`; the rate, level and streak it was computed from are snapshots. */
+    bonusPoints: number; bonusRate: number; levelAtCredit: UserLevel | null; streakAtCredit: number | null;
+    status: ConversionStatus; cycle: number; holdUntil: string;
     reviewRequired: boolean; reviewReason: string | null; releaseAttempts: number; createdAt: string;
     approvedAt: string | null; reversedAt: string | null; reversalReason: string | null;
     clawbackPoints: number; debtPoints: number; }

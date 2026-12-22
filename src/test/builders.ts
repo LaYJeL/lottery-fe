@@ -1,8 +1,10 @@
 // Test data builders (CLAUDE.md 3.13: builders, not ad-hoc literals).
 import type { PagedResponse } from '../types/common';
+import type { GamificationSummaryDto, LevelDto, OnboardingStepsDto, StreakDto } from '../types/gamification';
 import type { OfferDto } from '../types/offers';
 import type { ConversionDto, LedgerEntryDto, PointsBalanceDto } from '../types/points';
 import type { RedemptionDto, RedemptionEligibilityDto, RedemptionOptionDto } from '../types/redemption';
+import type { UserTaskDto } from '../types/task';
 import type { UserProfileDto } from '../types/user';
 import type {
     AdminConversionDto, AdminNetworkDto, AdminOfferDto, AdminRedemptionDto, AdminRedemptionOptionDto, AdminUserStats,
@@ -57,12 +59,55 @@ export const aConversion = (overrides: Partial<ConversionDto> = {}): ConversionD
     networkName: 'BitLabs',
     offerTitle: null,
     rewardPoints: 700,
+    bonusPoints: 0,
     status: 'PENDING',
     underReview: false,
     holdUntil: '2027-01-01T20:11:38Z',
     createdAt: '2026-12-02T20:11:38Z',
     approvedAt: null,
     reversedAt: null,
+    ...overrides,
+});
+
+export const aStreak = (overrides: Partial<StreakDto> = {}): StreakDto => ({
+    current: 4,
+    longest: 4,
+    checkedInToday: false,
+    dayEndsAt: '2026-12-02T22:00:00Z',
+    bonusRate: 0,
+    ...overrides,
+});
+
+export const aLevel = (overrides: Partial<LevelDto> = {}): LevelDto => ({
+    current: 'SILVER',
+    earnedPoints: 15000,
+    bonusRate: 0.03,
+    next: 'GOLD',
+    pointsToNext: 10000,
+    progressPercent: 50,
+    ...overrides,
+});
+
+export const onboardingSteps = (overrides: Partial<OnboardingStepsDto> = {}): OnboardingStepsDto => ({
+    profileCompleted: true,
+    phoneAdded: true,
+    checkedIn: true,
+    offerStarted: true,
+    rewardEarned: true,
+    ...overrides,
+});
+
+export const aGamificationSummary = (overrides: Partial<GamificationSummaryDto> = {}): GamificationSummaryDto => ({
+    level: aLevel(),
+    tiers: [
+        { level: 'BRONZE', minPoints: 0, bonusRate: 0 },
+        { level: 'SILVER', minPoints: 5000, bonusRate: 0.03 },
+        { level: 'GOLD', minPoints: 25000, bonusRate: 0.05 },
+    ],
+    streak: aStreak(),
+    streakMilestones: [{ days: 7, bonusRate: 0.01 }, { days: 30, bonusRate: 0.02 }],
+    totalBonusRate: 0.03,
+    onboarding: onboardingSteps(),
     ...overrides,
 });
 
@@ -131,6 +176,21 @@ export const aUserProfile = (overrides: Partial<UserProfileDto> = {}): UserProfi
     ...overrides,
 });
 
+export const aTask = (overrides: Partial<UserTaskDto> = {}): UserTaskDto => ({
+    taskId: nextId('task'),
+    title: 'Sign in',
+    description: 'Open the app today.',
+    category: 'DAILY',
+    actionType: 'LOGIN',
+    targetCount: 1,
+    rewardPoints: 10,
+    rewardCurrency: 0,
+    currentCount: 1,
+    status: 'IN_PROGRESS',
+    progressPercentage: 100,
+    ...overrides,
+});
+
 export const anAdminUserStats = (overrides: Partial<AdminUserStats> = {}): AdminUserStats => ({
     accountCreatedAt: '2026-10-01T10:00:00Z',
     approvedConversions: 12,
@@ -168,6 +228,10 @@ export const anAdminConversion = (overrides: Partial<AdminConversionDto> = {}): 
     payoutCurrency: 'USD',
     marginApplied: 0.3,
     rewardPoints: 700,
+    bonusPoints: 0,
+    bonusRate: 0,
+    levelAtCredit: 'BRONZE',
+    streakAtCredit: 0,
     status: 'PENDING',
     cycle: 0,
     holdUntil: '2027-01-01T20:11:38Z',

@@ -1,30 +1,26 @@
-import { TrendingUp } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { UserProfileDto } from '../../types/user';
+import { ui } from '../../styles/classes';
+import { ProgressBar } from '../common/ProgressBar';
 
 interface ReputationBannerProps {
     user: UserProfileDto;
 }
 
+/** Legacy tier that follows from the reputation. */
 export function ReputationBanner({ user }: ReputationBannerProps) {
+    const { t } = useTranslation();
     return (
-        <div style={{ background: 'linear-gradient(to right, #eab308, #f97316)', padding: '1.5rem', borderRadius: '1rem', color: 'white', marginBottom: '2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <section className={ui.hero}>
+            <div className="mb-4 flex items-end justify-between gap-4">
                 <div>
-                    <div style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.8)', marginBottom: '0.25rem' }}>Current Level</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{user.accountLevel || 'Member'}</div>
+                    <p className="text-sm text-indigo-100">{t('tasks.currentLevel')}</p>
+                    <p className="text-2xl font-semibold">{user.accountLevel || t('tasks.member')}</p>
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.875rem', color: 'rgba(255,255,255,0.8)', marginBottom: '0.25rem' }}>Progress</div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 600 }}>{user.levelProgress}%</div>
-                </div>
+                <p className="text-2xl font-semibold tabular-nums">{user.levelProgress}%</p>
             </div>
-            <div style={{ height: '0.75rem', background: 'rgba(255,255,255,0.2)', borderRadius: '999px', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${user.levelProgress || 0}%`, background: 'white', borderRadius: '999px' }} />
-            </div>
-            <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
-                <TrendingUp size={20} />
-                <span>Keep completing tasks to level up!</span>
-            </div>
-        </div>
+            <ProgressBar value={user.levelProgress || 0} max={100} label={t('tasks.currentLevel')} tone="streak" />
+            <p className="mt-3 text-sm text-indigo-100">{t('tasks.levelHint')}</p>
+        </section>
     );
 }

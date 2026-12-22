@@ -1,152 +1,64 @@
 import { useKeycloak } from '@react-keycloak/web';
 import { useTranslation } from 'react-i18next';
-import { Trophy, Ticket, ListChecks, Star, Shield, TrendingUp } from 'lucide-react';
-import LanguageSwitcher from "../components/LanguageSwitcher";
+import { ArrowRight } from 'lucide-react';
+import LanguageSwitcher from '../components/LanguageSwitcher';
+import { BrandMark } from '../components/brand/BrandMark';
+import { WelcomeReward } from '../components/welcome/WelcomeReward';
+import { WelcomeSteps } from '../components/welcome/WelcomeSteps';
+import { Button } from '../components/ui/Button';
+
+const REASONS = ['secure', 'reputationSystem', 'payments'] as const;
 
 const WelcomePage = () => {
     const { keycloak } = useKeycloak();
     const { t } = useTranslation();
+    const start = () => { void keycloak.login(); };
 
-    const containerStyle = {
-        minHeight: '100vh',
-        background: 'radial-gradient(circle at top right, #1e293b, #0f172a)',
-        color: 'white',
-        fontFamily: 'var(--font-main)',
-        position: 'relative' as const
-    };
-
-    const heroSectionStyle = {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        padding: 0,
-        margin: 0,
-        width: '100%'
-    };
-
-    const cardStyle = {
-        background: 'rgba(30,41,59,0.7)',
-        backdropFilter: 'blur(24px)',
-        padding: '2rem',
-        borderRadius: '1rem',
-        border: '1px solid rgba(255,255,255,0.1)',
-        transition: 'all 0.3s ease'
-    };
-
-    const buttonStyle = {
-        padding: '1rem 2rem',
-        background: '#646cff',
-        color: 'white',
-        borderRadius: '0.75rem',
-        border: 'none',
-        fontSize: '1.1rem',
-        fontWeight: 'bold',
-        cursor: 'pointer',
-        boxShadow: '0 10px 15px -3px rgba(100, 108, 255, 0.3)',
-        transition: 'transform 0.1s'
-    };
-
-    const gridStyle = {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-        gap: '1.5rem',
-        marginTop: '4rem'
-    };
-
-    const iconBoxStyle = {
-        width: '3rem',
-        height: '3rem',
-        background: 'rgba(100, 108, 255, 0.2)',
-        borderRadius: '0.75rem',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: '1rem',
-        color: '#646cff'
-    };
-
+    // Clipped because the sparks may fly past the edge of a phone screen.
     return (
-        <div style={containerStyle}>
-            <LanguageSwitcher />
+        <div className="overflow-x-clip">
+            <div className="mx-auto w-full max-w-6xl px-4 text-white sm:px-6">
+                <header className="flex h-20 items-center justify-between gap-4">
+                    <p className="group inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
+                        <BrandMark className="h-8 w-8" />
+                        {t('nav.brand')}
+                    </p>
+                    <LanguageSwitcher />
+                </header>
 
-            {/* Hero Section */}
-            <div style={heroSectionStyle}>
-                <div style={{ maxWidth: '80rem', width: '100%' }}>
-                    <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                        <div style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '5rem',
-                            height: '5rem',
-                            background: '#646cff',
-                            borderRadius: '1rem',
-                            marginBottom: '1.5rem',
-                            boxShadow: '0 10px 15px -3px rgba(100, 108, 255, 0.5)'
-                        }}>
-                            <Trophy style={{ width: '2.5rem', height: '2.5rem', color: 'white' }} />
-                        </div>
-                        <h1 style={{ fontSize: '3rem', marginBottom: '1rem', fontWeight: 'bold' }}>
-                            {t('welcome.title')}
-                        </h1>
-                        <p style={{ fontSize: '1.25rem', color: '#cbd5e1', marginBottom: '2rem', maxWidth: '42rem', marginInline: 'auto' }}>
-                            {t('welcome.subtitle')}
-                        </p>
-                        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-                            <button onClick={() => keycloak.login()} style={buttonStyle}>
+                <main>
+                    <section className="grid grid-cols-1 items-center gap-12 pb-20 pt-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pb-28 lg:pt-0">
+                        <div>
+                            <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-balance sm:text-5xl">
+                                {t('welcome.title')}
+                            </h1>
+                            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 text-pretty">{t('welcome.subtitle')}</p>
+                            <Button
+                                size="lg"
+                                className="group mt-9"
+                                onClick={start}
+                                rightIcon={<ArrowRight size={20} className="transition-transform duration-300 ease-out-expo motion-safe:group-hover:translate-x-1" aria-hidden="true" />}
+                            >
                                 {t('welcome.cta')}
-                            </button>
+                            </Button>
                         </div>
-                    </div>
+                        <WelcomeReward />
+                    </section>
 
-                    {/* Features Grid */}
-                    <div style={gridStyle}>
-                        <div style={cardStyle}>
-                            <div style={iconBoxStyle}><Ticket /></div>
-                            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('welcome.features.lottery.title')}</h3>
-                            <p style={{ color: '#94a3b8' }}>{t('welcome.features.lottery.description')}</p>
-                        </div>
-                        <div style={cardStyle}>
-                            <div style={iconBoxStyle}><Trophy /></div>
-                            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('welcome.features.competitions.title')}</h3>
-                            <p style={{ color: '#94a3b8' }}>{t('welcome.features.competitions.description')}</p>
-                        </div>
-                        <div style={cardStyle}>
-                            <div style={iconBoxStyle}><ListChecks /></div>
-                            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('welcome.features.reputation.title')}</h3>
-                            <p style={{ color: '#94a3b8' }}>{t('welcome.features.reputation.description')}</p>
-                        </div>
-                    </div>
+                    <WelcomeSteps />
 
-                    {/* Why Choose Us */}
-                    <div style={{ marginTop: '6rem', marginBottom: '3rem' }}>
-                        <h2 style={{ fontSize: '1.875rem', textAlign: 'center', marginBottom: '3rem', fontWeight: 'bold' }}>{t('welcome.whyChooseUs.title')}</h2>
-                        <div style={gridStyle}>
-                            <div style={{ textAlign: 'center' }}>
-                                <div style={{ ...iconBoxStyle, background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', marginInline: 'auto', width: '4rem', height: '4rem' }}>
-                                    <Shield style={{ width: '2rem', height: '2rem' }} />
+                    <section className="grid grid-cols-1 gap-x-16 gap-y-8 py-20 lg:grid-cols-[1fr_1.6fr] lg:py-28">
+                        <h2 className="font-display text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">{t('welcome.whyChooseUs.title')}</h2>
+                        <dl className="divide-y divide-white/10">
+                            {REASONS.map(reason => (
+                                <div key={reason} className="grid grid-cols-1 gap-x-8 gap-y-1 py-6 first:pt-0 last:pb-0 sm:grid-cols-[14rem_1fr]">
+                                    <dt className="text-lg font-semibold">{t(`welcome.whyChooseUs.${reason}.title`)}</dt>
+                                    <dd className="leading-relaxed text-slate-300">{t(`welcome.whyChooseUs.${reason}.description`)}</dd>
                                 </div>
-                                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('welcome.whyChooseUs.secure.title')}</h3>
-                                <p style={{ color: '#94a3b8' }}>{t('welcome.whyChooseUs.secure.description')}</p>
-                            </div>
-                            <div style={{ textAlign: 'center' }}>
-                                <div style={{ ...iconBoxStyle, background: 'rgba(245, 158, 11, 0.2)', color: '#fbbf24', marginInline: 'auto', width: '4rem', height: '4rem' }}>
-                                    <Star style={{ width: '2rem', height: '2rem' }} />
-                                </div>
-                                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('welcome.whyChooseUs.reputationSystem.title')}</h3>
-                                <p style={{ color: '#94a3b8' }}>{t('welcome.whyChooseUs.reputationSystem.description')}</p>
-                            </div>
-                            <div style={{ textAlign: 'center' }}>
-                                <div style={{ ...iconBoxStyle, background: 'rgba(6, 182, 212, 0.2)', color: '#22d3ee', marginInline: 'auto', width: '4rem', height: '4rem' }}>
-                                    <TrendingUp style={{ width: '2rem', height: '2rem' }} />
-                                </div>
-                                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', fontWeight: 'bold' }}>{t('welcome.whyChooseUs.payments.title')}</h3>
-                                <p style={{ color: '#94a3b8' }}>{t('welcome.whyChooseUs.payments.description')}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                            ))}
+                        </dl>
+                    </section>
+                </main>
             </div>
         </div>
     );

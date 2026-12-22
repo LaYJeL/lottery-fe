@@ -120,7 +120,7 @@ export function Modal({
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in"
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-[#0b0718]/80 p-0 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in"
             onClick={(e) => {
                 if (e.target === e.currentTarget && !closeDisabled) onClose();
             }}
@@ -131,7 +131,7 @@ export function Modal({
                 aria-modal="true"
                 aria-labelledby={title ? titleId : undefined}
                 tabIndex={-1}
-                className={`max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-white/10 bg-slate-800 p-6 text-white shadow-2xl shadow-black/40 focus:outline-none sm:rounded-2xl motion-safe:animate-scale-in ${SIZE_CLASSES[size]}`}
+                className={`max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-slate-800 p-6 text-white shadow-2xl shadow-black/50 ring-1 ring-inset ring-white/10 focus:outline-none sm:rounded-2xl motion-safe:animate-scale-in ${SIZE_CLASSES[size]}`}
             >
                 {(title || showCloseButton) && (
                     <div className="mb-5 flex items-start justify-between gap-4">

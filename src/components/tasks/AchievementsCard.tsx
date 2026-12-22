@@ -1,48 +1,40 @@
+import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Award } from 'lucide-react';
 import type { UserTaskDto } from '../../types/task';
-import { cardStyle, labelStyle } from './taskStyles';
+import { ui } from '../../styles/classes';
+import { HexTile } from '../brand/HexTile';
 
 interface AchievementsCardProps {
     achievements: UserTaskDto[];
 }
 
+/** Achievements as honeycomb cells: gold when unlocked, dim before that. */
 export function AchievementsCard({ achievements }: AchievementsCardProps) {
+    const { t } = useTranslation();
+    const titleId = useId();
     if (achievements.length === 0) return null;
+    const unlocked = achievements.filter(achievement => achievement.status === 'CLAIMED').length;
 
     return (
-        <div style={cardStyle}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '1rem' }}>Achievements</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
-                {achievements.map(achievement => (
-                    <div
-                        key={achievement.taskId}
-                        style={{
-                            padding: '1rem',
-                            borderRadius: '0.75rem',
-                            textAlign: 'center',
-                            background: achievement.status === 'CLAIMED'
-                                ? 'linear-gradient(to right, rgba(234, 179, 8, 0.1), rgba(249, 115, 22, 0.1))'
-                                : 'rgba(255,255,255,0.05)',
-                            border: achievement.status === 'CLAIMED'
-                                ? '1px solid rgba(234, 179, 8, 0.3)'
-                                : '1px solid rgba(255,255,255,0.1)',
-                            opacity: achievement.status === 'CLAIMED' ? 1 : 0.5
-                        }}
-                    >
-                        <div style={{ fontSize: '1.875rem', marginBottom: '0.5rem' }}>
-                            {achievement.icon ? achievement.icon :
-                                (achievement.title.includes('Winner') ? '💎' :
-                                    achievement.title.includes('Social') ? '🦋' : '⭐')}
-                        </div>
-                        <div style={{ fontSize: '0.75rem' }}>{achievement.title}</div>
-                    </div>
-                ))}
+        <section className={ui.card} aria-labelledby={titleId}>
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 id={titleId} className={ui.sectionTitle}>{t('tasks.achievements')}</h2>
+                <p className="text-sm tabular-nums text-slate-400">{t('tasks.achievementsUnlocked', { unlocked, total: achievements.length })}</p>
             </div>
-            <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(234, 179, 8, 0.1)', borderRadius: '0.75rem', textAlign: 'center' }}>
-                <div style={{ ...labelStyle, marginBottom: 0 }}>Achievements Unlocked</div>
-                <div style={{ fontSize: '1.5rem', color: '#ca8a04', fontWeight: 600 }}>
-                    {achievements.filter(a => a.status === 'CLAIMED').length} / {achievements.length}
-                </div>
-            </div>
-        </div>
+            <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+                {achievements.map(achievement => {
+                    const isUnlocked = achievement.status === 'CLAIMED';
+                    return (
+                        <li key={achievement.taskId} className="flex flex-col items-center gap-2 text-center">
+                            <HexTile tone={isUnlocked ? 'streak' : 'neutral'} className="h-16 w-16">
+                                {achievement.icon ? <span className="text-2xl">{achievement.icon}</span> : <Award size={26} />}
+                            </HexTile>
+                            <span className={`text-sm ${isUnlocked ? 'text-white' : 'text-slate-400'}`}>{achievement.title}</span>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
     );
 }

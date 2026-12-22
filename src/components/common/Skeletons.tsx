@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ui } from '../../styles/classes';
 
 const block = 'rounded-lg bg-white/10 motion-safe:animate-pulse';
 
@@ -13,7 +14,7 @@ export function SkeletonGrid({ count = 6 }: SkeletonProps) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
             <span className="sr-only">{t('common.loading')}</span>
             {Array.from({ length: count }, (_, i) => (
-                <div key={i} className="rounded-2xl border border-white/10 bg-slate-800/70 p-5" aria-hidden="true">
+                <div key={i} className={`${ui.surface} p-5`} aria-hidden="true">
                     <div className={`${block} mb-4 aspect-video w-full`} />
                     <div className={`${block} mb-2 h-5 w-2/3`} />
                     <div className={`${block} mb-4 h-4 w-full`} />
