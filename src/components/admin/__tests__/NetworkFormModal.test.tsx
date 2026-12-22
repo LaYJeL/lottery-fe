@@ -129,6 +129,27 @@ describe('NetworkFormModal', () => {
         expect(submittedCreate()).toMatchObject({ adapterType: 'BITLABS', postbackConfig: null });
     });
 
+    it('asks for an allowed IP before saving a CPX_RESEARCH network', async () => {
+        const user = userEvent.setup();
+        render(<NetworkFormModal isOpen network={null} onClose={vi.fn()} onSaved={vi.fn()} />);
+
+        await user.selectOptions(screen.getByLabelText('Adapter'), 'CPX_RESEARCH');
+        await replace(user, 'Code', 'cpxresearch');
+        await replace(user, 'Name', 'CPX Research');
+        await replace(user, 'Secret reference', 'cpxresearch');
+        await replace(user, 'Max payout per conversion', '20');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(screen.getByText('CPX Research needs at least one allowed IP')).toBeInTheDocument();
+        expect(mocks.create).not.toHaveBeenCalled();
+
+        await replace(user, 'Allowed IPs / CIDRs (one per line)', '188.40.3.73');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
+        expect(submittedCreate()).toMatchObject({ adapterType: 'CPX_RESEARCH', allowedIps: ['188.40.3.73'], postbackConfig: null });
+    });
+
     it('shows the backend validation detail inline', async () => {
         mocks.create.mockRejectedValue(new ApiError(400, 'VALIDATION_FAILED', 'platformMargin must be within [0.1000, 0.6000]', null));
         const user = userEvent.setup();

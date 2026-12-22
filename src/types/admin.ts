@@ -4,7 +4,7 @@ import type { RedemptionOptionDto, RedemptionDto } from './redemption';
 import type { UserLevel } from './gamification';
 import type { ConversionStatus } from './points';
 
-export type NetworkAdapterType = 'BITLABS' | 'GENERIC';
+export type NetworkAdapterType = 'BITLABS' | 'CPX_RESEARCH' | 'GENERIC';
 export type NetworkPostbackMode = 'ACTIVE' | 'QUARANTINE' | 'DISABLED';
 export type GenericSignatureMode = 'TOKEN' | 'HMAC_SHA256';
 export interface GenericPostbackConfig { clickIdParam: string; txnIdParam: string; payoutParam: string | null;

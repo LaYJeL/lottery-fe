@@ -34,7 +34,7 @@ export interface NetworkFormValues {
     redactParams: string;
 }
 
-export const ADAPTER_TYPES: NetworkAdapterType[] = ['GENERIC', 'BITLABS'];
+export const ADAPTER_TYPES: NetworkAdapterType[] = ['GENERIC', 'BITLABS', 'CPX_RESEARCH'];
 export const POSTBACK_MODES: NetworkPostbackMode[] = ['ACTIVE', 'QUARANTINE', 'DISABLED'];
 /** `HMAC_SHA256` is the default in the admin form (spec 5.4). */
 export const SIGNATURE_MODES: GenericSignatureMode[] = ['HMAC_SHA256', 'TOKEN'];
@@ -109,6 +109,13 @@ function marginError(value: string): FieldError | undefined {
     return percent !== null && percent >= 0 && percent < 100 ? undefined : err('marginRange');
 }
 
+/** The CPX hash covers only the transaction id, so the backend accepts CPX networks only with an IP allowlist. */
+function allowedIpsError(values: NetworkFormValues): FieldError | undefined {
+    const ips = parseAllowedIps(values.allowedIps);
+    if (values.adapterType === 'CPX_RESEARCH' && ips.length === 0) return { key: 'admin.networks.cpxNeedsIps' };
+    return ips.every(isIpOrCidr) ? undefined : { key: 'admin.networks.ipInvalid' };
+}
+
 function optionalParam(value: string): FieldError | undefined {
     return value.trim() === '' || PARAM.test(value.trim()) ? undefined : err('paramName');
 }
@@ -119,7 +126,7 @@ export function validateNetworkForm(values: NetworkFormValues): FieldErrors<Netw
         code: matches(values.code, SLUG, 'slug'),
         name: requiredText(values.name, MAX_NAME),
         secretRef: matches(values.secretRef, SLUG, 'slug'),
-        allowedIps: parseAllowedIps(values.allowedIps).every(isIpOrCidr) ? undefined : { key: 'admin.networks.ipInvalid' },
+        allowedIps: allowedIpsError(values),
         payoutCurrency: matches(values.payoutCurrency, CURRENCY_CODE, 'currency'),
         marginPercent: marginError(values.marginPercent),
         holdDays: integerInRange(values.holdDays, 1, MAX_HOLD_DAYS),

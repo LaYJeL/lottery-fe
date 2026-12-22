@@ -26,7 +26,7 @@ function Harness({ onSave, updateError = null, onReauth = vi.fn() }: {
             formData={formData}
             isUpdating={false}
             updateError={updateError}
-            verificationState={{ isSent: false, code: '', isLoading: false, error: '' }}
+            verificationState={{ sentAt: null, code: '', pending: null, error: '' }}
             onClose={vi.fn()}
             onSubmit={(e) => { e.preventDefault(); onSave(formData); }}
             onInputChange={change}
