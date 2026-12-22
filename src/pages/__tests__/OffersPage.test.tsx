@@ -7,11 +7,13 @@ vi.mock('../../keycloak', () => ({ default: { authenticated: true } }));
 vi.mock('../../api/offerService', () => ({
     offerService: { listOffers: vi.fn(), clickOffer: vi.fn() },
 }));
+vi.mock('../../api/gamificationService', () => ({ gamificationService: { getSummary: vi.fn(), checkIn: vi.fn() } }));
 
 import OffersPage from '../OffersPage';
+import { gamificationService } from '../../api/gamificationService';
 import { offerService } from '../../api/offerService';
 import { ApiError } from '../../api/client';
-import { aPage, anOffer } from '../../test/builders';
+import { aGamificationSummary, aPage, anOffer } from '../../test/builders';
 
 const listOffers = vi.mocked(offerService.listOffers);
 const clickOffer = vi.mocked(offerService.clickOffer);
@@ -32,6 +34,7 @@ describe('OffersPage', () => {
     beforeEach(() => {
         listOffers.mockReset().mockResolvedValue(aPage([offer]));
         clickOffer.mockReset();
+        vi.mocked(gamificationService.getSummary).mockReset().mockResolvedValue(aGamificationSummary({ totalBonusRate: 0 }));
     });
     afterEach(() => {
         vi.restoreAllMocks();
@@ -42,6 +45,20 @@ describe('OffersPage', () => {
         expect(await screen.findByRole('heading', { name: 'Try the banking app' })).toBeInTheDocument();
         expect(screen.getByText('+1,500 pts')).toBeInTheDocument();
         expect(listOffers).toHaveBeenCalledWith(0, 20);
+    });
+
+    it('tells the user about their bonus', async () => {
+        vi.mocked(gamificationService.getSummary).mockResolvedValue(aGamificationSummary({ totalBonusRate: 0.04 }));
+        renderPage();
+        expect(await screen.findByText('Your bonus is +4%. It is added on top of the reward shown.')).toBeInTheDocument();
+    });
+
+    it('shows the offers without a bonus note when there is no bonus or it cannot be loaded', async () => {
+        vi.mocked(gamificationService.getSummary).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'raw', null));
+        renderPage();
+        expect(await screen.findByRole('heading', { name: 'Try the banking app' })).toBeInTheDocument();
+        expect(screen.queryByText(/Your bonus/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('opens a tab synchronously, records the click and points the tab at the redirect URL', async () => {

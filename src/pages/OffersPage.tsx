@@ -6,6 +6,7 @@ import { useApiQuery } from '../hooks/useApiQuery';
 import { useOfferClick } from '../hooks/useOfferClick';
 import { useToast } from '../hooks/useToast';
 import { OfferList } from '../components/offers/OfferList';
+import { BonusNote } from '../components/gamification/BonusNote';
 import { PageHeader } from '../components/common/PageHeader';
 import { Pagination } from '../components/common/Pagination';
 import { SkeletonGrid } from '../components/common/Skeletons';
@@ -44,6 +45,7 @@ export default function OffersPage() {
                 <Info size={18} className="mt-0.5 shrink-0 text-indigo-300" aria-hidden="true" />
                 <span>{t('offers.pendingInfo')} {t('points.noCashValue')}</span>
             </p>
+            <BonusNote />
             {renderContent()}
             <Modal isOpen={blockedUrl !== null} onClose={clearBlockedUrl} title={t('offers.openLink')} size="sm">
                 <p className="mb-5 text-slate-300">{t('offers.popupBlocked')}</p>

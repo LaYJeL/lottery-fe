@@ -8,6 +8,7 @@ import { useApiQuery } from '../../hooks/useApiQuery';
 import { useFormatters } from '../../hooks/useFormatters';
 import { StatsCard } from './StatsCard';
 import { QuickActions } from './QuickActions';
+import { GamificationPanel } from '../gamification/GamificationPanel';
 import { LedgerHistory } from '../points/LedgerHistory';
 import { RedemptionProgress } from '../points/RedemptionProgress';
 import { SkeletonRows } from '../common/Skeletons';
@@ -19,7 +20,7 @@ const RECENT_ENTRIES = 5;
 const PLACEHOLDER = '…';
 const NO_VALUE = '—';
 
-/** Dashboard without legacy money: points stats, progress, recent ledger activity (spec 11.6). */
+/** Dashboard without legacy money: level and streak, points stats, progress, recent ledger activity (spec 11.6). */
 export function PointsDashboard() {
     const { t } = useTranslation();
     const fmt = useFormatters();
@@ -53,6 +54,8 @@ export function PointsDashboard() {
             {profile.error != null && (
                 <div className="mb-6"><ErrorState message={getApiErrorMessage(profile.error, t)} onRetry={profile.reload} /></div>
             )}
+
+            <GamificationPanel userId={user?.id ?? null} />
 
             <div className={`mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3 ${ui.appear}`}>
                 <StatsCard label={t('dashboard.stats.available')} value={balance.data ? fmt.points(balance.data.available) : PLACEHOLDER} icon={Sparkles} color="#22c55e" />

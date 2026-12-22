@@ -44,6 +44,11 @@ export function ConversionList({ conversions }: ConversionListProps) {
                             <span className={`text-lg font-semibold tabular-nums ${voided ? 'text-slate-400 line-through' : 'text-green-400'}`}>
                                 {t('offers.reward', { points: fmt.points(conversion.rewardPoints) })}
                             </span>
+                            {conversion.bonusPoints > 0 && !voided && (
+                                <span className="text-xs tabular-nums text-green-300">
+                                    {t('gamification.bonus.included', { points: fmt.points(conversion.bonusPoints) })}
+                                </span>
+                            )}
                             <div className="flex flex-wrap items-center gap-2">
                                 <Badge size="sm" variant={STATUS_BADGE[conversion.status]}>{t(`points.status.${conversion.status}`)}</Badge>
                                 {hint && <span className="text-xs text-slate-400">{hint}</span>}

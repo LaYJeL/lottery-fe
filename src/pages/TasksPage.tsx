@@ -6,6 +6,7 @@ import { type UserProfileDto } from '../types/user';
 import { taskService } from '../api/taskService';
 import { adminTaskService } from '../api/adminTaskService';
 import type { UserTaskDto, TaskDto } from '../types/task';
+import { features } from '../config/features';
 import { useToast } from '../hooks/useToast';
 import { ToastContainer } from '../components/ui/Toast';
 import {
@@ -226,7 +227,8 @@ const TasksPage = () => {
             ) : (
                 /* User View */
                 <>
-                    {user && <ReputationBanner user={user} />}
+                    {/* The legacy reputation tiers share their names with the points levels, so they stay with the legacy features. */}
+                    {user && features.legacyMoney && <ReputationBanner user={user} />}
 
                     <TaskSection
                         title="Daily Tasks"

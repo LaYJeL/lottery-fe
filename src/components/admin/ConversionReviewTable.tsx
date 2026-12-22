@@ -71,7 +71,12 @@ const ConversionRow = memo(function ConversionRow({ conversion, onReview, action
             </td>
             <td className={ui.td}><p className={ui.mono}>{conversion.userId}</p></td>
             <td className={`${ui.td} whitespace-nowrap tabular-nums`}>{fmt.money(conversion.payoutAmount, conversion.payoutCurrency)}</td>
-            <td className={`${ui.td} whitespace-nowrap tabular-nums`}>{t('redemption.cost', { points: fmt.points(conversion.rewardPoints) })}</td>
+            <td className={`${ui.td} whitespace-nowrap tabular-nums`}>
+                <p>{t('redemption.cost', { points: fmt.points(conversion.rewardPoints) })}</p>
+                {conversion.bonusPoints > 0 && (
+                    <p className="text-xs text-slate-400">{t('gamification.bonus.included', { points: fmt.points(conversion.bonusPoints) })}</p>
+                )}
+            </td>
             <td className={ui.td}>
                 <div className="flex flex-col items-start gap-1">
                     <Badge size="sm" variant={STATUS_BADGE[conversion.status]}>{t(`admin.conversions.statuses.${conversion.status}`)}</Badge>

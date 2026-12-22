@@ -13,5 +13,7 @@ export interface LedgerEntryDto { id: string; transactionId: string; transaction
     accountType: PointsAccountType; amount: number; balanceAfter: number; referenceType: LedgerReferenceType;
     referenceId: string; description: string | null; createdAt: string; }
 export interface ConversionDto { id: string; networkCode: string; networkName: string; offerTitle: string | null;
+    /** Level and streak bonus, already included in `rewardPoints`. */
+    bonusPoints: number;
     rewardPoints: number; status: ConversionStatus; underReview: boolean; holdUntil: string; createdAt: string;
     approvedAt: string | null; reversedAt: string | null; }

@@ -496,6 +496,62 @@
             "competitions": "View Competitions"
         }
     },
+    "gamification": {
+        "levels": {
+            "BRONZE": "Bronze",
+            "SILVER": "Silver",
+            "GOLD": "Gold"
+        },
+        "level": {
+            "title": "{{level}} level",
+            "earned": "{{points}} pts earned",
+            "threshold": "{{points}} pts",
+            "progressTo": "Progress to {{level}}",
+            "toNext": "{{points}} pts to {{level}}.",
+            "nextBonus": "It adds {{percent}} to every reward.",
+            "top": "This is the top level."
+        },
+        "bonus": {
+            "total": "+{{percent}} on every reward",
+            "parts": "+{{level}} level, +{{streak}} streak",
+            "note": "Your bonus is +{{percent}}. It is added on top of the reward shown.",
+            "included": "incl. {{points}} pts bonus"
+        },
+        "streak": {
+            "days": "{{days}}-day streak",
+            "none": "Daily streak",
+            "best": "Best: {{days}}",
+            "today": "Today",
+            "week": "Check-ins in the last {{total}} days: {{count}}",
+            "progress": "Progress to the next streak bonus",
+            "toMilestone": "{{days}} days in a row add {{percent}} to every reward.",
+            "checkIn": "Check in",
+            "done": "Checked in today",
+            "nextAt": "Next check-in opens {{date}}",
+            "keepUntil": "Check in before {{date}} to keep your streak",
+            "intro": "Check in every day to build a streak"
+        },
+        "levelUp": {
+            "title": "You reached {{level}}",
+            "bonus": "From now on every reward gets +{{percent}}.",
+            "text": "You have earned {{points}} pts so far.",
+            "cta": "Keep earning"
+        },
+        "onboarding": {
+            "title": "Get your first reward",
+            "how": "Rewards arrive as pending points. After the partner's check they become available, and you can exchange them for gift cards.",
+            "progress": "{{done}} of {{total}}",
+            "hide": "Hide",
+            "done": "(done)",
+            "steps": {
+                "profileCompleted": "Fill in your name and country",
+                "phoneAdded": "Add your phone number",
+                "checkedIn": "Check in for the first time",
+                "offerStarted": "Start an offer",
+                "rewardEarned": "Get your first points"
+            }
+        }
+    },
     "countries": {
         "AF": "Afghanistan",
         "AL": "Albania",

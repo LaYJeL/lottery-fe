@@ -18,7 +18,7 @@ const flattenEntries = (node: Json, prefix = ''): [string, string][] =>
 
 // Spec 12.4 namespaces plus the extra ones this app adds.
 const NAMESPACES = ['nav', 'common', 'errors', 'offers', 'offerwall', 'points', 'redemption', 'admin', 'tasks',
-    'profile', 'welcome', 'navbar', 'dashboard', 'countries'];
+    'profile', 'welcome', 'navbar', 'dashboard', 'gamification', 'countries'];
 
 const locales: Record<string, Json> = { en: en as Json, ru: ru as Json, ua: ua as Json };
 

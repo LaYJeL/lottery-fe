@@ -6,10 +6,13 @@ vi.mock('../../keycloak', () => ({ default: { authenticated: true } }));
 vi.mock('../../api/offerwallService', () => ({
     offerwallService: { getProviders: vi.fn(), getOfferwallUrl: vi.fn() },
 }));
+vi.mock('../../api/gamificationService', () => ({ gamificationService: { getSummary: vi.fn(), checkIn: vi.fn() } }));
 
 import OfferwallPage from '../OfferwallPage';
+import { gamificationService } from '../../api/gamificationService';
 import { offerwallService } from '../../api/offerwallService';
 import { ApiError } from '../../api/client';
+import { aGamificationSummary } from '../../test/builders';
 
 const getProviders = vi.mocked(offerwallService.getProviders);
 const getOfferwallUrl = vi.mocked(offerwallService.getOfferwallUrl);
@@ -20,6 +23,7 @@ const renderPage = () => render(<MemoryRouter><OfferwallPage /></MemoryRouter>);
 describe('OfferwallPage', () => {
     beforeEach(() => {
         getProviders.mockReset().mockResolvedValue([{ provider: 'bitlabs', name: 'BitLabs' }]);
+        vi.mocked(gamificationService.getSummary).mockReset().mockResolvedValue(aGamificationSummary({ totalBonusRate: 0 }));
         getOfferwallUrl.mockReset().mockResolvedValue({ provider: 'bitlabs', url: URL });
     });
 
