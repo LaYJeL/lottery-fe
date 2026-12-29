@@ -5,7 +5,7 @@ interface BrandMarkProps {
     className: string;
 }
 
-/** The LuckyPlay sign: a hexagon with two rising chevrons. Decorative: the name must be next to it as text. */
+/** The Bonusota sign: a hexagon with two rising chevrons. Decorative: the name must be next to it as text. */
 export function BrandMark({ className }: BrandMarkProps) {
     return (
         <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
